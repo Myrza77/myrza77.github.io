@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DynamicHost Sunum Rehberi (BSM317)</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --card-alt: #f0f4f8;
+    --text: #1c2430;
+    --muted: #526072;
+    --border: #dfe5ec;
+    --accent: #1d63dc;
+    --accent-soft: #e8f0fe;
+    --green: #147a4b;
+    --green-soft: #e6f6ee;
+    --amber: #9a5b00;
+    --amber-soft: #fff5e0;
+    --code-bg: #eef2f7;
+    --code-fg: #0f3b78;
+    --pre-bg: #161c26;
+    --pre-fg: #e7eef8;
+    --fs: 16.5px;
+  }
+  body.dark {
+    --bg: #0f141c;
+    --card: #18202c;
+    --card-alt: #202a38;
+    --text: #eef3f9;
+    --muted: #a4b3c6;
+    --border: #2a3647;
+    --accent: #6ea8ff;
+    --accent-soft: #1c2e4a;
+    --green: #5ad49a;
+    --green-soft: #153328;
+    --amber: #f5c062;
+    --amber-soft: #332714;
+    --code-bg: #232e3f;
+    --code-fg: #9cc4ff;
+    --pre-bg: #0b0f15;
+    --pre-fg: #e7eef8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--fs);
+    line-height: 1.65;
+    padding-bottom: 56px;
+  }
+
+  /* Sticky Mobile Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 6px 14px;
+    gap: 8px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ctrl-btn {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 14px 10px 14px;
+    scrollbar-width: none;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .nav-pill {
+    flex-shrink: 0;
+    text-decoration: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* Main Container */
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 1.32em;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94em;
+  }
+
+  /* Search Box */
+  .search-wrap {
+    margin-bottom: 16px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  /* Section Headings */
+  section {
+    scroll-margin-top: 96px;
+    margin-bottom: 24px;
+  }
+  .sec-title {
+    font-size: 1.18em;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent);
+    color: var(--text);
+  }
+  .sub-title {
+    font-size: 1.0em;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 16px 0 8px 0;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .speech-card {
+    border-left: 4px solid var(--green);
+  }
+  .speech-badge {
+    display: inline-block;
+    background: var(--green-soft);
+    color: var(--green);
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .speech-card p { margin: 0 0 11px 0; }
+  .speech-card p:last-child { margin-bottom: 0; }
+  .speech-card ul {
+    margin: 4px 0 11px 0;
+    padding-left: 20px;
+  }
+  .speech-card li { margin-bottom: 6px; }
+
+  .note-box {
+    background: var(--amber-soft);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin: 12px 0;
+    font-size: 0.94em;
+  }
+  .note-box strong { color: var(--amber); }
+
+  /* Inline Code */
+  code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    word-break: break-word;
+  }
+
+  /* Line Map Cards (No horizontal scrolling on phone!) */
+  .map-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .map-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .map-q {
+    font-weight: 700;
+    font-size: 0.96em;
+  }
+  .line-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  body.dark .line-badge { color: #0b1422; }
+  .map-meta {
+    font-size: 0.88em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .map-desc {
+    font-size: 0.93em;
+    margin: 0;
+  }
+
+  /* Q&A and Quiz Details */
+  details.qa-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 9px;
+    overflow: hidden;
+  }
+  details.qa-card summary {
+    padding: 13px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  details.qa-card summary::-webkit-details-marker { display: none; }
+  details.qa-card summary::after {
+    content: "+";
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+    line-height: 1.2;
+  }
+  details.qa-card[open] summary::after { content: "−"; }
+  details.qa-card[open] summary {
+    border-bottom: 1px solid var(--border);
+    background: var(--card-alt);
+  }
+  .qa-body {
+    padding: 12px 14px;
+    font-size: 0.95em;
+  }
+  .qa-body p { margin: 0 0 8px 0; }
+  .qa-body p:last-child { margin-bottom: 0; }
+  .qa-body ul, .qa-body ol { margin: 4px 0 8px 0; padding-left: 20px; }
+
+  .toggle-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+  .small-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Demo Command Blocks */
+  pre {
+    background: var(--pre-bg);
+    color: var(--pre-fg);
+    padding: 12px 14px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 8px 0;
+  }
+  .demo-step {
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 4px;
+    font-size: 0.96em;
+  }
+  .expected {
+    font-size: 0.91em;
+    color: var(--muted);
+    margin: 6px 0 0 0;
+  }
+
+  /* Glossary */
+  .gloss-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+  }
+  .gloss-term {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .gloss-def {
+    margin: 0;
+    font-size: 0.94em;
+  }
+
+  .hidden { display: none !important; }
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">DynamicHost Rehberi</div>
+    <div class="controls">
+      <button class="ctrl-btn" type="button" onclick="changeFont(-1)" aria-label="Yazıyı küçült">A-</button>
+      <button class="ctrl-btn" type="button" onclick="changeFont(1)" aria-label="Yazıyı büyüt">A+</button>
+      <button class="ctrl-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Gece modu">🌙</button>
+    </div>
+  </div>
+  <nav class="nav-pills">
+    <a class="nav-pill" href="#sec-slayt">1. Slaytlar</a>
+    <a class="nav-pill" href="#sec-satir">2. Satırlar</a>
+    <a class="nav-pill" href="#sec-soru">3. 24 S&amp;C</a>
+    <a class="nav-pill" href="#sec-demo">4. Demo</a>
+    <a class="nav-pill" href="#sec-sinav">5. Sınav</a>
+    <a class="nav-pill" href="#sec-sozluk">6. Sözlük</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>DynamicHost Sunum Çalışma Rehberi (BSM317)</h1>
+    <p>Telefon ekranına uygun, sade Türkçe çalışma rehberi. Tüm satır numaraları <code>DynamicHost.cs</code> (976 satır) ile birebir doğrulandı.</p>
+  </div>
+
+  <div class="search-wrap">
+    <input id="searchBox" class="search-input" type="search" placeholder="Hızlı ara: xid, 68, 10054, Big-Endian, renew, lock..." oninput="filterCards(this.value)">
+  </div>
+
+  <!-- SECTION 1: SLAYTLAR -->
+  <section id="sec-slayt">
+    <h2 class="sec-title">1. Slayt Slayt Sade Konuşma Metni (~2,5–3 dk)</h2>
+
+    <div class="card speech-card searchable">
+      <div class="speech-badge">Slayt 1 (Sunumda Slayt 7) — Mimari, Ayarlar ve Soket</div>
+      <p>"Merhaba hocam. Şimdi projedeki <strong>DynamicHost</strong> modülünü anlatacağım.</p>
+      <p>DynamicHost, <strong>RFC 2131</strong> standardına uygun bir <strong>DHCP istemcisidir</strong>. Yani kendi sabit IP'si yoktur; IP adresini <code>DHCPServer</code>'dan otomatik olarak ister.</p>
+      <p>Program tek bir <code>.cs</code> dosyasındadır (<code>DynamicHost.cs</code>) ve <strong>C# 5</strong> ile uyumludur. Harici bir <code>.conf</code> dosyası gerektirmez, çünkü istemci ayarları kod içinde varsayılan olarak hazırdır.</p>
+      <p>Varsayılan ayarlarımız şöyledir: Hedef DHCP sunucusu <strong><code>127.0.0.2:67</code></strong>, istemci portu <strong>UDP <code>68</code></strong> ve cevap bekleme süresi (<code>timeout</code>) <strong><code>5000</code> milisaniye</strong>, yani 5 saniyedir.</p>
+      <p>Programı başlatırken istersek argüman verebiliriz. Sırası önemli değildir: bir <strong>MAC adresi</strong> (<code>TryParseMac</code>) ve/veya bir <strong>sunucu IP'si</strong> (<code>TryParseIPv4</code>) yazabiliriz. Eğer MAC adresi vermezsek <code>GenerateRandomMac()</code> metodu güvenli rastgele sayı üreteciyle (<strong>IEEE 802</strong> kuralına uygun) yeni bir 6 baytlık MAC adresi üretir.</p>
+      <p>Çoklu istemci çalıştırırken özel bir çözüm yaptık. DHCP sunucusu cevapları hep <strong>UDP 68</strong> portuna gönderir. Aynı bilgisayarda iki <code>DynamicHost</code> açarsak port 68 çakışır. Bunu çözmek için <code>InitializeUdpSocket()</code> önce <code>127.0.0.1:68</code> dener. Doluysa <code>127.0.0.3</code> ile <code>127.0.0.99</code> arasında boş bir loopback IP bulur ve onun 68 portuna bağlanır.</p>
+      <p>Ayrıca <code>ConfigureUdpClient()</code> metodunda Windows'a özel <strong><code>SIO_UDP_CONNRESET</code></strong> ayarını kapattık. Bu sayede DHCP sunucusu kapalıyken Windows'un verdiği <strong>ICMP 10054</strong> hatası soketi bozmaz.</p>
+      <p>Programda <strong>iki thread</strong> (iş parçacığı) vardır:</p>
+      <ul>
+        <li><strong>Ana thread</strong> konsol komutlarını (<code>show ip</code>, <code>echo</code>, <code>dhcp</code>, <code>dhcp renew</code>, <code>dhcp release</code>, <code>exit</code>, <code>quit</code>) okur.</li>
+        <li><strong>Arka plan <code>ListenUdp</code> thread'i</strong> sürekli 68 portunu dinler. Gelen geçerli paketleri <code>lock</code> kilidi ile <code>replyQueue</code> kuyruğuna koyar ve <strong><code>AutoResetEvent</code></strong> ile ana thread'e haber verir."</li>
+      </ul>
+    </div>
+
+    <div class="card speech-card searchable">
+      <div class="speech-badge">Slayt 2 (Sunumda Slayt 8) — RFC 2131 Paket Yapısı</div>
+      <p>"İkinci slaytta DHCP paketini nasıl hazırladığımızı ve okuduğumuzu anlatacağım.</p>
+      <p>İstek gönderirken <code>BuildDhcpPacket()</code> metodu <strong>300 bayt</strong> boyutunda ham bir DHCP/BOOTP paketi oluşturur. Çünkü RFC 2131 standardında en küçük paket boyutu 300 bayttır.</p>
+      <ul>
+        <li><strong>0–3. bayt (<code>op</code>, <code>htype</code>, <code>hlen</code>, <code>hops</code>):</strong> <code>op = 1</code> (BOOTREQUEST), <code>htype = 1</code> (Ethernet), <code>hlen = 6</code> (MAC uzunluğu), <code>hops = 0</code>.</li>
+        <li><strong>4–7. bayt (<code>xid</code> – Transaction ID):</strong> Her işlem için rastgele 4 baytlık kimlik numarası. Gelen cevabın bizim isteğimize ait olduğunu bununla anlarız.</li>
+        <li><strong>12–15. bayt (<code>ciaddr</code> – Client IP):</strong> Mevcut IP adresimiz. İlk IP alırken boştur; <code>dhcp renew</code> ve <code>dhcp release</code> komutlarında doldurulur.</li>
+        <li><strong>16–19. bayt (<code>yiaddr</code> – Your IP):</strong> Sunucunun bize teklif ettiği veya verdiği IP adresidir.</li>
+        <li><strong>28–33. bayt (<code>chaddr</code>):</strong> İstemcinin 6 baytlık MAC adresidir.</li>
+        <li><strong>236–239. bayt (<code>Magic Cookie</code>):</strong> Sabit <code>99, 130, 83, 99</code> (<code>0x63825363</code>). Paketin eski BOOTP değil DHCP seçenekleri içerdiğini gösterir.</li>
+      </ul>
+      <p>240. bayttan sonra <strong>TLV</strong> (Tip – Uzunluk – Değer) formatında DHCP seçenekleri gelir:</p>
+      <ul>
+        <li><strong>Option 53:</strong> Mesaj tipi (<code>1</code>=DISCOVER, <code>3</code>=REQUEST, <code>7</code>=RELEASE; sunucu cevabında <code>2</code>=OFFER, <code>5</code>=ACK, <code>6</code>=NAK).</li>
+        <li><strong>Option 50 / 54:</strong> İstenen IP ve seçilen sunucu IP'si.</li>
+        <li><strong>Option 51, 1 ve 3:</strong> Cevapta kira süresi (saniye), alt ağ maskesi ve router bilgisi.</li>
+        <li><strong>Option 255:</strong> Seçeneklerin sonu.</li>
+      </ul>
+      <p>Cevap gelince <code>ParseDhcpReply()</code> önce 4 şeye bakar: en az 240 bayt mı, <code>op == 2</code> mi, <code>chaddr</code> bizim MAC mı ve Magic Cookie doğru mu? Sonra <code>WaitForReply()</code> tarafında <code>xid</code> eşleşmesi kontrol edilir."</p>
+    </div>
+
+    <div class="card speech-card searchable">
+      <div class="speech-badge">Slayt 3 (Sunumda Slayt 9) — DORA, Renew, Release ve Kısıt</div>
+      <p>"Son slaytta komut akışlarını ve ağ kısıtlamasını özetleyeceğim.</p>
+      <ul>
+        <li><strong><code>dhcp</code> (<code>RunDhcpDora</code>):</strong> Aynı <code>xid</code> ile 4 adımlı DORA yapar. <code>DHCPDISCOVER</code> yollar &rarr; <code>DHCPOFFER</code> bekler &rarr; Option 50 ve Option 54 ile <code>DHCPREQUEST</code> gönderir &rarr; <code>DHCPACK</code> gelirse IP, maske, router ve kira süresini kaydeder. <code>DHCPNAK</code> gelirse yerel IP'yi temizler.</li>
+        <li><strong><code>dhcp renew</code> (<code>RunDhcpRenew</code>):</strong> Yeni <code>xid</code> üretir. Option 50 ve 54 koymaz; mevcut IP'yi doğrudan <code>ciaddr</code> alanına yazıp <code>DHCPREQUEST</code> yollar ve <code>DHCPACK</code> ile süreyi uzatır.</li>
+        <li><strong><code>dhcp release</code> (<code>RunDhcpRelease</code>):</strong> Option 53=<code>7</code>, <code>ciaddr</code> ve Option 54 ile <code>DHCPRELEASE</code> yollar. RFC 2131 gereği cevap beklemez ve <code>ClearLease()</code> ile yerel IP'yi hemen sıfırlar.</li>
+        <li><strong><code>show ip</code> (<code>ShowIp</code>):</strong> <code>CheckLeaseExpiration()</code> ile süreyi kontrol eder. Kira yoksa veya süre dolduysa <code>0.0.0.0</code>, aktifse IP, kalan saniye, maske ve router gösterir.</li>
+      </ul>
+      <p>Son olarak ağ notu: Projemiz <strong><code>127.0.0.0/8</code> loopback</strong> ağında çalıştığı için paketler sunucuya <strong>unicast</strong> gider. Gerçek fiziksel ağda istemcinin IP'si yokken <strong><code>255.255.255.255</code> broadcast</strong> ve farklı alt ağlarda <strong>DHCP Relay Agent</strong> gerekir. Dinlediğiniz için teşekkür ederim hocam."</p>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SATIR HARITASI -->
+  <section id="sec-satir">
+    <h2 class="sec-title">2. "Hoca Kodda Göster Derse" — Satır Haritası</h2>
+    <div class="note-box">
+      <strong>Hızlı İpucu:</strong> VS Code'da <code>Ctrl + G</code> basıp satır numarasını yazarsan anında oraya gidersin. (<code>DynamicHost.cs</code> = 976 satır)
+    </div>
+
+    <div class="sub-title">A. Ayarlar, Argümanlar ve Soket</div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Varsayılan IP, portlar, timeout</span><span class="line-badge">Satır 12–15</span></div><div class="map-meta"><code>serverIP</code>, <code>serverPort</code>, <code>clientPort</code>, <code>receiveTimeoutMs</code></div><p class="map-desc"><code>127.0.0.2</code>, UDP <code>67</code>, istemci UDP <code>68</code>, timeout <code>5000 ms</code>.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">MAC ve aktif kira değişkenleri</span><span class="line-badge">Satır 18–27</span></div><div class="map-meta"><code>clientMacBytes</code>, <code>currentIP</code>, <code>leaseExpiresAt</code></div><p class="map-desc">İstemci MAC'i ve alınan IP, maske, router, kira bitiş zamanı.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Soket ve thread nesneleri</span><span class="line-badge">Satır 30–38</span></div><div class="map-meta"><code>udpClient</code>, <code>replyQueueLock</code>, <code>replyQueue</code>, <code>replyAvailableEvent</code></div><p class="map-desc">UDP soketi ve iki thread arasında güvenli kuyruk + olay nesneleri.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Komut satırı argümanları (MAC / IP)</span><span class="line-badge">Satır 850–879</span></div><div class="map-meta"><code>Main</code> içi argüman döngüsü</div><p class="map-desc">Sırasız olarak önce <code>TryParseMac</code>, sonra <code>TryParseIPv4</code> dener; geçersizde <code>HATA:</code> verir.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">MAC ve IPv4 doğrulama</span><span class="line-badge">Satır 53–129</span></div><div class="map-meta"><code>IsHexDigit</code> (53–58), <code>TryParseMac</code> (61–95), <code>TryParseIPv4</code> (98–129)</div><p class="map-desc">6 bayt hex MAC (<code>:</code> veya <code>-</code>) ve 4 oktetli gerçek IPv4 kontrolü.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Rastgele MAC ve Transaction ID</span><span class="line-badge">Satır 132–153</span></div><div class="map-meta"><code>GenerateRandomMac</code> (132–142), <code>GenerateTransactionId</code> (145–153)</div><p class="map-desc"><code>RNGCryptoServiceProvider</code> (134–137) + IEEE 802 bit ayarı (<strong>140</strong>).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Port 68 çakışma çözümü</span><span class="line-badge">Satır 164–224</span></div><div class="map-meta"><code>InitializeUdpSocket</code></div><p class="map-desc">Loopback'te <code>127.0.0.1:68</code> &rarr; <code>127.0.0.3–99:68</code> (<strong>172–200</strong>); gerçek ağda <code>0.0.0.0:68</code> (<strong>207–223</strong>).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">ICMP 10054 koruması</span><span class="line-badge">Satır 227–242</span></div><div class="map-meta"><code>ConfigureUdpClient</code></div><p class="map-desc">Windows'ta <code>SIO_UDP_CONNRESET</code> (<code>-1744830452</code>) kapatılır.</p></div>
+
+    <div class="note-box searchable">
+      <strong>.NET 9'da <code>RNGCryptoServiceProvider</code> obsolete uyarısı sorulursa:</strong><br>
+      "Hocam kodumuz C# 5 ve eski .NET Framework <code>csc.exe</code> ile de derlenmek zorunda. Yeni <code>RandomNumberGenerator.Fill()</code> orada olmadığı için her iki ortamda da çalışan <code>RNGCryptoServiceProvider</code> kullandık."
+    </div>
+
+    <div class="sub-title">B. Thread, Kuyruk ve Bekleme</div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Dinleme thread'inin başlatılması</span><span class="line-badge">Satır 892–895</span></div><div class="map-meta"><code>Main</code> &rarr; <code>new Thread(ListenUdp)</code></div><p class="map-desc"><code>isListening = true</code> yapılıp arka plan thread'i başlatılır.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Arka plan UDP dinleyici</span><span class="line-badge">Satır 490–553</span></div><div class="map-meta"><code>ListenUdp</code></div><p class="map-desc"><code>Receive</code> (<strong>497</strong>) &rarr; <code>lock</code> + <code>Enqueue</code> (<strong>506–520</strong>) &rarr; <code>replyAvailableEvent.Set()</code> (<strong>519</strong>).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Eski paket temizleme &amp; XID eşleme</span><span class="line-badge">Satır 245–283, 556–583</span></div><div class="map-meta"><code>DrainPendingPackets</code> (245–252), <code>XidMatches</code> (267–283), <code>TryDequeueMatchingReply</code> (556–583)</div><p class="map-desc">Kuyruktan beklenen <code>xid</code> ve mesaj tipine uyan ilk cevabı çeker.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">5 saniye timeout ile bekleme</span><span class="line-badge">Satır 586–612</span></div><div class="map-meta"><code>WaitForReply</code></div><p class="map-desc"><code>deadline</code> (<strong>588</strong>) ve <code>replyAvailableEvent.WaitOne(remainingMs)</code> (<strong>604</strong>).</p></div>
+
+    <div class="sub-title">C. Paketin Hazırlandığı Yer — <code>BuildDhcpPacket</code> (Satır 286–366)</div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">300 bayt dizi &amp; başlık (op/htype/hlen/hops)</span><span class="line-badge">Satır 294, 297–300</span></div><p class="map-desc"><code>new byte[300]</code>; <code>op=1</code>, <code>htype=1</code>, <code>hlen=6</code>, <code>hops=0</code>.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>xid</code> (4..7), <code>ciaddr</code> (12..15), <code>chaddr</code> (28..33)</span><span class="line-badge">Satır 303, 308–312, 317</span></div><p class="map-desc">Oturum kimliği, renew/release IP'si ve 6 bayt MAC adresi yazılır.</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Magic Cookie (236..239)</span><span class="line-badge">Satır 323–326</span></div><p class="map-desc"><code>99, 130, 83, 99</code> (<code>0x63825363</code>).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Option 53, 50, 54 ve 255</span><span class="line-badge">Satır 332–357</span></div><p class="map-desc">Opt 53 (<strong>332–334</strong>), Opt 50 (<strong>337–344</strong>), Opt 54 (<strong>347–354</strong>), Opt 255 End (<strong>357</strong>).</p></div>
+
+    <div class="sub-title">D. Cevabın Okunduğu Yer — <code>ParseDhcpReply</code> (Satır 369–487)</div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Doğrulamalar (240 bayt, op=2, MAC, Cookie)</span><span class="line-badge">Satır 372–396</span></div><p class="map-desc">Boyut (372–375), <code>op==2</code> (378–381), <code>chaddr</code> (384–390), Magic Cookie (393–396).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>xid</code>, <code>yiaddr</code> (verilen IP), <code>siaddr</code></span><span class="line-badge">Satır 401–411</span></div><p class="map-desc"><code>xid</code> (401), <code>yiaddr</code> (404–406), yedek <code>siaddr</code> (409–411).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q">Option 53, 54, 51 (Big-Endian), 1, 3</span><span class="line-badge">Satır 442–476</span></div><p class="map-desc">Opt 53 (442–446), Opt 54 (447–453), Opt 51 Big-Endian kira (<strong>454–462</strong>), Opt 1 maske (<strong>463–469</strong>), Opt 3 router (<strong>470–476</strong>).</p></div>
+
+    <div class="sub-title">E. DORA, Renew, Release ve Komutlar</div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>ClearLease</code> &amp; <code>CheckLeaseExpiration</code></span><span class="line-badge">Satır 615–633</span></div><p class="map-desc">Kirayı sıfırlar (615–623) ve süresi dolduysa otomatik temizler (626–633).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>RunDhcpDora</code> (<code>dhcp</code>)</span><span class="line-badge">Satır 636–710</span></div><p class="map-desc">Aynı <code>xid</code> (641) &rarr; DISCOVER (644–654) &rarr; OFFER (657–667) &rarr; REQUEST Opt 50+54 (<strong>670</strong>) &rarr; ACK/NAK (684–709).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>RunDhcpRenew</code> (<code>dhcp renew</code>)</span><span class="line-badge">Satır 713–771</span></div><p class="map-desc">Yeni <code>xid</code> (726) &rarr; <code>ciaddr</code> dolu, Opt 50/54 yok REQUEST (<strong>730</strong>) &rarr; ACK/NAK (744–770).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>RunDhcpRelease</code> (<code>dhcp release</code>)</span><span class="line-badge">Satır 774–803</span></div><p class="map-desc">Opt 53=7, <code>ciaddr</code>, Opt 54 (787–797) &rarr; cevap beklemeden <code>ClearLease()</code> (<strong>800–802</strong>).</p></div>
+    <div class="map-item searchable"><div class="map-top"><span class="map-q"><code>ShowIp</code>, Komut Döngüsü &amp; Kapanış</span><span class="line-badge">Satır 806–975</span></div><p class="map-desc"><code>ShowIp</code> (806–833), komut döngüsü (<strong>906–956</strong>), <code>finally</code> temiz kapanış (<strong>958–974</strong>).</p></div>
+  </section>
+
+  <!-- SECTION 3: 24 SORU-CEVAP -->
+  <section id="sec-soru">
+    <h2 class="sec-title">3. Hocanın Sorabileceği 24 Soru ve Net Cevaplar</h2>
+    <div class="toggle-row">
+      <button type="button" class="small-btn" onclick="toggleAllQa()">Tüm Cevapları Aç / Kapat</button>
+    </div>
+
+    <div class="sub-title">A. Kod ve Yapılandırma</div>
+    <details class="qa-card searchable" open><summary>1. DHCP paketi kodun tam olarak neresinde hazırlanıyor?</summary><div class="qa-body"><code>DynamicHost.cs</code> içinde <code>BuildDhcpPacket</code> metodunda (<strong>satır 286–366</strong>). 300 baytlık dizi açılıp başlık, Magic Cookie ve Option'lar sırayla yazılır.</div></details>
+    <details class="qa-card searchable"><summary>2. Programın varsayılan değerleri nelerdir?</summary><div class="qa-body"><strong>Satır 12–15:</strong> Sunucu IP <code>127.0.0.2</code>, sunucu portu UDP <code>67</code>, istemci portu UDP <code>68</code>, bekleme süresi (<code>receiveTimeoutMs</code>) <code>5000 ms</code> (5 saniye).</div></details>
+    <details class="qa-card searchable"><summary>3. Başlatırken argüman verirsek ne değişir?</summary><div class="qa-body">Sırası önemsiz olarak (<strong>satır 850–879</strong>): 6 baytlık MAC verirsek rastgele MAC yerine o kullanılır; 4 oktetli IPv4 verirsek <code>serverIP</code> değişir. İkisini birden veya hiç argüman vermeden çalıştırabiliriz. Geçersizde <code>HATA:</code> verip çıkar.</div></details>
+    <details class="qa-card searchable"><summary>4. Diğer modüllerde .conf var, DynamicHost'ta neden yok?</summary><div class="qa-body">Sunucular (StaticHost) sabit IP ve kayıt listesi için <code>.conf</code> kullanır. <code>DynamicHost</code> bir DHCP istemcisidir; IP'sini dosyadan değil ağdaki DHCP sunucusundan alır.</div></details>
+    <details class="qa-card searchable"><summary>5. GenerateRandomMac() ilk baytta neden (byte &amp; 0xFE) | 0x02 yapıyor?</summary><div class="qa-body">IEEE 802 standardı için (<strong>satır 140</strong>). <code>&amp; 0xFE</code> en sağdaki biti 0 yapar (<strong>unicast</strong>), <code>| 0x02</code> 1. biti 1 yapar (<strong>Locally Administered</strong> — yazılımla yerel üretilmiş MAC).</div></details>
+
+    <div class="sub-title">B. Protokol ve Paket (RFC 2131)</div>
+    <details class="qa-card searchable"><summary>6. xid (Transaction ID) ne işe yarar?</summary><div class="qa-body">Her DHCP işlemine verilen 4 baytlık rastgele numaradır (<strong>145–153</strong>). Eski veya başka bir isteğin cevabı karışmasın diye <code>XidMatches</code> (<strong>267–283</strong>) ile eşleştirilir.</div></details>
+    <details class="qa-card searchable"><summary>7. Magic Cookie (99, 130, 83, 99) neden var?</summary><div class="qa-body">DHCP, eski BOOTP'nin devamıdır. 236–239. baytlardaki bu 4 sabit bayt (<code>0x63825363</code>), 240. bayttan sonra <strong>DHCP seçeneklerinin (Options)</strong> başladığını gösterir (yazma: <strong>323–326</strong>, kontrol: <strong>393–396</strong>).</div></details>
+    <details class="qa-card searchable"><summary>8. dhcp ile dhcp renew paketlerinin farkı nedir?</summary><div class="qa-body"><ol><li><code>dhcp</code> REQUEST'inde <code>ciaddr</code> boştur; istenen IP <strong>Option 50</strong>'de, sunucu <strong>Option 54</strong>'te gider (<strong>satır 670</strong>).</li><li><code>dhcp renew</code>'da yeni <code>xid</code> üretilir, mevcut IP doğrudan <strong><code>ciaddr</code> (12–15. bayt)</strong> alanına yazılır ve <strong>Option 50/54 gönderilmez</strong> (<strong>satır 730</strong>). <code>DHCPServer.cs</code> de Option 50 yoksa IP'yi <code>ciaddr</code>'dan okur.</li></ol></div></details>
+    <details class="qa-card searchable"><summary>9. dhcp release neden sunucudan cevap beklemez?</summary><div class="qa-body">RFC 2131 standardına göre <code>DHCPRELEASE</code> tek yönlüdür, sunucu ACK/NAK dönmez. Bu yüzden <code>RunDhcpRelease</code> gönderimden hemen sonra <code>ClearLease()</code> çağırır (<strong>799–801</strong>).</div></details>
+    <details class="qa-card searchable"><summary>10. Sunucu DHCPNAK gönderirse ne olur?</summary><div class="qa-body">Hem DORA sonunda (<strong>704–708</strong>) hem renew sonunda (<strong>765–769</strong>) <code>DHCPNAK</code> (Option 53=6) gelirse istemci bunu loglar ve <code>ClearLease()</code> ile yerel IP'yi hemen <code>0.0.0.0</code> yapar.</div></details>
+    <details class="qa-card searchable"><summary>11. Option 51 (kira süresi) neden Big-Endian okunuyor?</summary><div class="qa-body">Ağ protokolleri sayıları <strong>Network Byte Order (Big-Endian)</strong> gönderir; Windows işlemciler Little-Endian'dır. Doğru saniye değerini okumak için bit kaydırma (<code>&lt;&lt; 24</code>, <code>&lt;&lt; 16</code>, <code>&lt;&lt; 8</code>) yapıyoruz (<strong>456–461</strong>).</div></details>
+
+    <div class="sub-title">C. Soket, UDP ve Thread</div>
+    <details class="qa-card searchable"><summary>12. DHCP neden TCP değil de UDP kullanır?</summary><div class="qa-body">İstemcinin başlangıçta IP adresi yoktur. TCP bağlantısı (3-way handshake) için geçerli IP gerekir. UDP bağlantısızdır, hızlıdır ve IP olmadan da paket göndermeye uygundur.</div></details>
+    <details class="qa-card searchable"><summary>13. 1000 baytlık UDP paketi tek Receive()'de mi gelir?</summary><div class="qa-body">Evet. UDP <strong>datagram sınırlarını</strong> korur; 1000 bayt gönderilen tek datagram tek <code>Receive()</code> çağrısında eksiksiz gelir. (TCP akış tabanlıdır, tek <code>Read</code> garantisi yoktur.)</div></details>
+    <details class="qa-card searchable"><summary>14. Neden 2 thread var? Tek thread olsa ne olurdu?</summary><div class="qa-body">Ana thread konsoldan komut bekler, arka plan <code>ListenUdp</code> thread'i (<strong>490–553</strong>) sürekli ağı dinler. Tek thread olsaydı kullanıcı komut beklerken gelen paketler okunamazdı veya ağ beklerken konsol donardı.</div></details>
+    <details class="qa-card searchable"><summary>15. lock ve AutoResetEvent olmasa ne olurdu?</summary><div class="qa-body"><code>lock</code> olmasaydı iki thread aynı anda kuyruğa erişince veri bozulurdu (<em>race condition</em>). <code>AutoResetEvent</code> olmasaydı ana thread cevap için sürekli döngüde CPU yakardı (<em>busy-waiting</em>); <code>WaitOne</code> ile uyuyup paket gelince uyanır (<strong>519, 604</strong>).</div></details>
+    <details class="qa-card searchable"><summary>16. Aynı anda 2 DynamicHost Port 68'de nasıl çakışmıyor?</summary><div class="qa-body">İki soket aynı <code>IP:Port</code> olamaz ama <strong>farklı IP + aynı port</strong> olabilir. 1. istemci <code>127.0.0.1:68</code> alır; 2. istemci <code>SocketException</code> görünce <code>InitializeUdpSocket()</code> ile otomatik <strong><code>127.0.0.3:68</code></strong> seçer (<strong>172–200</strong>).</div></details>
+    <details class="qa-card searchable"><summary>17. SIO_UDP_CONNRESET nedir ve neden kapattınız?</summary><div class="qa-body">Windows'ta kapalı UDP portuna paket atılınca gelen <code>ICMP Port Unreachable</code> yüzünden bir sonraki <code>Receive()</code> <strong>10054</strong> hatası verir. <code>ConfigureUdpClient</code> (<strong>227–242</strong>) bunu kapatır ki sunucu kapalıyken dinleyici soket bozulmasın.</div></details>
+
+    <div class="sub-title">D. Hata ve Kenar Durumları</div>
+    <details class="qa-card searchable"><summary>18. DHCPServer kapalıyken dhcp yazarsak ne olur?</summary><div class="qa-body">DISCOVER gider, soket çökmez, <code>WaitForReply</code> 5 saniye bekler ve <code>"Zaman asimi: Sunucudan DHCPOFFER alinamadi."</code> yazıp konsola döner (<strong>657–662</strong>).</div></details>
+    <details class="qa-card searchable"><summary>19. 5 sn timeout sonrası ne olur?</summary><div class="qa-body">İşlem güvenle iptal edilir, konsol açık kalır. <code>renew</code> zaman aşımına uğrarsa mevcut aktif IP hemen silinmez, kira süresi bitene kadar korunur.</div></details>
+    <details class="qa-card searchable"><summary>20. Aynı istemci 2 kez DISCOVER atarsa DHCPServer ne yapar?</summary><div class="qa-body"><code>DHCPServer.cs</code> (<strong>satır 504–520</strong>) <code>leases.TryGetValue</code> ile MAC'i kontrol eder; yeni IP harcamaz, mevcut IP'yi tekrar teklif eder (<code>Existing IP reused</code>).</div></details>
+    <details class="qa-card searchable"><summary>21. OFFER gidip REQUEST gelmezse o IP boşa mı gider?</summary><div class="qa-body">Hayır. <code>DHCPServer.cs</code> IP'yi sadece <strong>60 saniyeliğine</strong> geçici rezerve eder. REQUEST gelmezse <code>LeaseCleanupLoop</code> (5 sn aralıkla) kaydı siler ve IP havuza döner.</div></details>
+    <details class="qa-card searchable"><summary>22. IP'yi 192.168.1.10 yapmak için ne gerekir?</summary><div class="qa-body"><code>DynamicHost</code> loopback dışı IP gelince zaten <code>0.0.0.0:68</code> açar (<strong>207–223</strong>), ama OS'ta Firewall/port 68 izni gerekir. <code>DHCPServer.cs</code> tarafında ise o IP ağ kartında tanımlı olmalı ve koddaki <code>IsLoopback</code> kontrolü kaldırılmalıdır.</div></details>
+    <details class="qa-card searchable"><summary>23. Gerçek fiziksel ağda neden broadcast ve Relay Agent gerekir?</summary><div class="qa-body">Yeni açılan bilgisayarın IP'si yoktur ve sunucuyu bilmez; bu yüzden <code>255.255.255.255</code> broadcast atar. Router broadcast geçirmediği için farklı alt ağdaki DHCP sunucusuna arada <strong>DHCP Relay Agent</strong> gerekir.</div></details>
+    <details class="qa-card searchable"><summary>24. Neler yapıldı, neler kapsam dışı bırakıldı?</summary><div class="qa-body"><p><strong>Yapılanlar:</strong> RFC 2131 paketleme/çözümleme, DORA, renew, release, show ip, MAC/IP argüman, IEEE 802 rastgele MAC, çoklu Port 68 çözümü, ICMP 10054 koruması, arka plan UDP thread.</p><p><strong>Yapılmayanlar:</strong> Otomatik T1/T2 arka plan yenileme, ARP IP çakışma kontrolü (<code>DHCPDECLINE</code>), diske kalıcı kira kaydı, gerçek ağ kartına IP atama.</p></div></details>
+  </section>
+
+  <!-- SECTION 4: DEMO -->
+  <section id="sec-demo">
+    <h2 class="sec-title">4. Canlı Demo Hızlı Komut Kartı (1 Dakika)</h2>
+
+    <div class="card searchable">
+      <div class="demo-step">1) Pencere 1 — DHCPServer'ı başlat</div>
+<pre>cd ComputerNetworking-main\ComputerNetworking-main\DHCPServer
+.\DHCPServer.exe</pre>
+      <p class="expected">Çıktı: <code>127.0.0.2 (UDP 67)</code> | Havuz: <code>127.0.0.100 - 127.0.0.150</code></p>
+    </div>
+
+    <div class="card searchable">
+      <div class="demo-step">2) Pencere 2 — 1. DynamicHost (MAC argümanlı)</div>
+<pre>cd ComputerNetworking-main\ComputerNetworking-main\DynamicHost
+.\DynamicHost.exe 06:BF:B5:97:1F:CC</pre>
+      <p class="expected">Açılış: <code>MAC: 06:BF:B5:97:1F:CC</code>, <code>Yerel: 127.0.0.1:68</code>. Sırayla yaz:</p>
+<pre>show ip
+dhcp
+show ip
+dhcp renew</pre>
+      <p class="expected"><code>0.0.0.0</code> &rarr; DORA ile <code>127.0.0.100</code> &rarr; kalan kira &rarr; <code>ciaddr</code> ile renew ACK.</p>
+    </div>
+
+    <div class="card searchable">
+      <div class="demo-step">3) Pencere 3 — 2. DynamicHost (Argümansız, eşzamanlı)</div>
+<pre>cd ComputerNetworking-main\ComputerNetworking-main\DynamicHost
+.\DynamicHost.exe</pre>
+      <p class="expected">Hocaya göster: otomatik <strong><code>127.0.0.3:68</code></strong> + rastgele MAC aldı! Şimdi yaz:</p>
+<pre>dhcp</pre>
+      <p class="expected">Anında <code>127.0.0.101</code> alır.</p>
+    </div>
+
+    <div class="card searchable">
+      <div class="demo-step">4) Pencere 1 (DHCPServer) &rarr; Pencere 2 (Release) &rarr; Pencere 1</div>
+<pre># Pencere 1 (DHCPServer):
+show leases
+
+# Pencere 2 (1. DynamicHost):
+dhcp release
+show ip
+
+# Pencere 1 (DHCPServer):
+show leases</pre>
+      <p class="expected">Önce 2 kira görünür &rarr; release sonrası 1. istemci <code>0.0.0.0</code> olur ve listeden silinir. Bitince <code>exit</code> yaz.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 5: MINI SINAV -->
+  <section id="sec-sinav">
+    <h2 class="sec-title">5. Hızlı Mini Sınav (10 Soru — Dokun &amp; Kontrol Et)</h2>
+
+    <details class="qa-card searchable"><summary>S1: Argümansız açılırsa sunucu IP ve MAC ne olur?</summary><div class="qa-body">Sunucu <code>127.0.0.2:67</code> (satır 12–13); MAC <code>GenerateRandomMac()</code> (satır 132–142) ile rastgele IEEE 802 unicast üretilir.</div></details>
+    <details class="qa-card searchable"><summary>S2: BuildDhcpPacket neden 300 bayt dizi açar?</summary><div class="qa-body">RFC 2131 / BOOTP minimum paket boyutu 300 bayttır (satır 294).</div></details>
+    <details class="qa-card searchable"><summary>S3: 236..239 baytlarındaki 99, 130, 83, 99 nedir?</summary><div class="qa-body"><strong>DHCP Magic Cookie</strong> (<code>0x63825363</code>, satır 323–326). 240. bayttan sonra DHCP Options başladığını gösterir.</div></details>
+    <details class="qa-card searchable"><summary>S4: dhcp REQUEST ile dhcp renew REQUEST farkı nedir?</summary><div class="qa-body"><code>dhcp</code>: <code>ciaddr</code> boş, Option 50 + 54 dolu (satır 670). <code>renew</code>: <code>ciaddr</code> dolu, Option 50 ve 54 yok (satır 730).</div></details>
+    <details class="qa-card searchable"><summary>S5: dhcp release sonrası neden WaitForReply çağrılmaz?</summary><div class="qa-body">RFC 2131 gereği sunucu RELEASE'e cevap dönmez; istemci hemen <code>ClearLease()</code> yapar (satır 799–801).</div></details>
+    <details class="qa-card searchable"><summary>S6: 2 DynamicHost aynı anda Port 68'de nasıl çakışmaz?</summary><div class="qa-body"><code>InitializeUdpSocket()</code> (164–200) <code>127.0.0.1:68</code> doluysa <code>127.0.0.3–99:68</code> arası boş loopback IP'ye bağlanır.</div></details>
+    <details class="qa-card searchable"><summary>S7: SIO_UDP_CONNRESET neyi engeller?</summary><div class="qa-body">Sunucu kapalıyken Windows'un ICMP yüzünden <code>Receive()</code> sırasında fırlattığı <strong>10054</strong> hatasını engeller (satır 227–242).</div></details>
+    <details class="qa-card searchable"><summary>S8: lock ve AutoResetEvent'in görevleri nelerdir?</summary><div class="qa-body"><code>lock</code> kuyrukta veri bozulmasını önler; <code>AutoResetEvent</code> ana thread'in CPU yakmadan bekleyip paket gelince uyanmasını sağlar (519, 604).</div></details>
+    <details class="qa-card searchable"><summary>S9: Option 51 neden &lt;&lt; 24, &lt;&lt; 16, &lt;&lt; 8 ile okunur?</summary><div class="qa-body">Ağ byte sırası <strong>Big-Endian</strong>, Windows işlemcisi Little-Endian olduğu için doğru saniye okunur (satır 456–461).</div></details>
+    <details class="qa-card searchable"><summary>S10: OFFER sonrası REQUEST gelmezse IP sonsuza dek kilitli mi kalır?</summary><div class="qa-body">Hayır. <code>DHCPServer.cs</code> IP'yi sadece <strong>60 sn</strong> rezerve eder; sonra <code>LeaseCleanupLoop</code> silip havuza geri verir.</div></details>
+  </section>
+
+  <!-- SECTION 6: SOZLUK -->
+  <section id="sec-sozluk">
+    <h2 class="sec-title">6. Hızlı Teknik Terimler Sözlüğü</h2>
+
+    <div class="gloss-item searchable"><div class="gloss-term">xid (Transaction ID)</div><p class="gloss-def">Her DHCP işlemine verilen 4 baytlık rastgele kimlik numarasıdır; gelen cevabın doğru isteğe ait olduğunu kanıtlar.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">ciaddr (Client IP)</div><p class="gloss-def">İstemcinin mevcut IP adresidir; <code>renew</code> ve <code>release</code> paketlerinde doldurulur.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">yiaddr (Your IP)</div><p class="gloss-def">Sunucunun istemciye teklif ettiği (<code>OFFER</code>) veya verdiği (<code>ACK</code>) IP adresidir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">chaddr (Hardware Address)</div><p class="gloss-def">İstemcinin 6 baytlık MAC adresinin yazıldığı başlık alanıdır.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">Magic Cookie</div><p class="gloss-def"><code>99, 130, 83, 99</code> sabit değeridir; pakette DHCP seçeneklerinin başladığını bildirir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">TLV (Type-Length-Value)</div><p class="gloss-def">Her DHCP seçeneğinin "Tip (1 bayt) + Uzunluk (1 bayt) + Değer" sırasıyla paketlenmesidir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">Big-Endian</div><p class="gloss-def">Çok baytlı bir sayının en büyük baytının önce yazılmasıdır (ağ protokollerinin kuralı).</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">SIO_UDP_CONNRESET</div><p class="gloss-def">Windows'ta kapalı UDP portuna paket atılınca oluşan 10054 soket hatasını susturan ayardır.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">AutoResetEvent</div><p class="gloss-def">Bir thread'in diğerine "yeni veri geldi, uyan" sinyali göndermesini sağlayan bildirim nesnesidir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">lock</div><p class="gloss-def">İki thread'in aynı anda kuyruğa dokunup veriyi bozmasını önleyen kapı kilididir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">Loopback (127.0.0.0/8)</div><p class="gloss-def">Bilgisayarın kendi içinde sanal ağ kurmasını sağlayan yerel IP aralığıdır.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">Unicast / Broadcast</div><p class="gloss-def">Unicast tek hedef IP'ye; Broadcast (<code>255.255.255.255</code>) ağdaki herkese gönderimdir.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">DHCP Relay Agent</div><p class="gloss-def">İstemci ve DHCP sunucusu farklı alt ağlardaysa broadcast isteklerini sunucuya ileten aracıdır.</p></div>
+    <div class="gloss-item searchable"><div class="gloss-term">RNGCryptoServiceProvider</div><p class="gloss-def">Güvenli rastgele bayt üreten C# 5 / .NET Framework sınıfıdır.</p></div>
+  </section>
+
+  <div class="footer-note">BSM317 Bilgisayar Ağları • DynamicHost Mobil Çalışma Rehberi • Çevrimdışı Çalışır</div>
+</main>
+
+<script>
+  var fs = 16.5;
+  var allOpen = false;
+
+  function safeGet(k, d) {
+    try { var v = localStorage.getItem(k); return v !== null ? v : d; } catch (e) { return d; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function applyFont() {
+    document.documentElement.style.setProperty('--fs', fs + 'px');
+  }
+  function changeFont(delta) {
+    fs = Math.max(13.5, Math.min(22, fs + delta));
+    safeSet('dh_fs', String(fs));
+    applyFont();
+  }
+  function toggleTheme() {
+    var dark = document.body.classList.toggle('dark');
+    document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    safeSet('dh_dark', dark ? '1' : '0');
+  }
+  function toggleAllQa() {
+    allOpen = !allOpen;
+    var items = document.querySelectorAll('#sec-soru details.qa-card');
+    for (var i = 0; i < items.length; i++) { items[i].open = allOpen; }
+  }
+  function filterCards(q) {
+    var term = q.trim().toLowerCase();
+    var items = document.querySelectorAll('.searchable');
+    for (var i = 0; i < items.length; i++) {
+      var txt = items[i].textContent.toLowerCase();
+      if (!term || txt.indexOf(term) !== -1) {
+        items[i].classList.remove('hidden');
+      } else {
+        items[i].classList.add('hidden');
+      }
+    }
+  }
+
+  (function init() {
+    var savedFs = parseFloat(safeGet('dh_fs', '16.5'));
+    if (!isNaN(savedFs)) { fs = savedFs; applyFont(); }
+    if (safeGet('dh_dark', '0') === '1') {
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent = '☀️';
+    }
+  })();
+</script>
+</body>
+</html>

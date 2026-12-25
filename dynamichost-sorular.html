@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DynamicHost — Hoca Soruları (A, C, E, F, G) • BSM317</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --card-alt: #f7f9fc;
+    --text: #182230;
+    --muted: #526173;
+    --border: #dce3ec;
+    --accent: #1d63dc;
+    --accent-soft: #e8f0fe;
+    --mark-bg: #ffe564;
+    --mark-fg: #111111;
+    --pre-bg: #141a24;
+    --pre-fg: #e7eef8;
+    --fs: 16px;
+  }
+  body.dark {
+    --bg: #0d1219;
+    --card: #161e2a;
+    --card-alt: #1d2736;
+    --text: #edf3fa;
+    --muted: #9eb0c6;
+    --border: #2a3648;
+    --accent: #6ea8ff;
+    --accent-soft: #1b2d49;
+    --mark-bg: #ffd23f;
+    --mark-fg: #111111;
+    --pre-bg: #090d13;
+    --pre-fg: #e7eef8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--fs);
+    line-height: 1.55;
+    padding-bottom: 64px;
+  }
+
+  /* Sticky Search & Filter Header */
+  .sticky-head {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 14px rgba(0,0,0,0.07);
+    padding: 10px 12px 9px 12px;
+  }
+  .head-inner {
+    max-width: 840px;
+    margin: 0 auto;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ctrl-group {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+
+  /* Search bar */
+  .search-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 40px 11px 14px;
+    border-radius: 11px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15.5px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+    background: var(--card);
+  }
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    border: none;
+    background: var(--border);
+    color: var(--text);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .clear-btn.show { display: inline-flex; }
+
+  /* Category buttons */
+  .cat-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  body.dark .cat-btn.active { color: #0a1424; }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+    gap: 8px;
+  }
+  .status-count { font-weight: 700; color: var(--accent); }
+  .jump-links { display: flex; gap: 10px; }
+  .jump-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .jump-links a:hover { color: var(--accent); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* Q&A Cards */
+  details.qa-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 9px;
+    overflow: hidden;
+  }
+  details.qa-card > summary {
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  details.qa-card > summary::-webkit-details-marker { display: none; }
+  .q-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .pdf-badge {
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .q-text {
+    font-weight: 700;
+    font-size: 0.98em;
+  }
+  .chevron {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 1.1;
+    flex-shrink: 0;
+  }
+  details.qa-card[open] > summary {
+    background: var(--card-alt);
+    border-bottom: 1px solid var(--border);
+  }
+  details.qa-card[open] > summary .chevron {
+    transform: rotate(45deg);
+  }
+
+  .qa-body {
+    padding: 12px 14px 13px 14px;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cat-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-a { background: #e8f0fe; color: #1955bd; }
+  .badge-c { background: #e6f6ee; color: #137347; }
+  .badge-dora { background: #fff3dc; color: #9a5700; }
+  .badge-udp { background: #f3e8ff; color: #6e28b5; }
+  .badge-gef { background: #fdeaea; color: #b42323; }
+  body.dark .badge-a { background: #1a2d4c; color: #8cb8ff; }
+  body.dark .badge-c { background: #143326; color: #6be0a6; }
+  body.dark .badge-dora { background: #362811; color: #f7c56b; }
+  body.dark .badge-udp { background: #2d1e42; color: #cfa2ff; }
+  body.dark .badge-gef { background: #3a1a1d; color: #ff9494; }
+
+  .line-badge {
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  body.dark .line-badge { color: #0a1424; }
+
+  .ans-text {
+    margin: 0 0 9px 0;
+    font-size: 0.97em;
+  }
+
+  /* Collapsible code snippet */
+  details.code-toggle {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card-alt);
+    overflow: hidden;
+  }
+  details.code-toggle > summary {
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    user-select: none;
+  }
+  .code-box {
+    padding: 6px 8px 8px 8px;
+    border-top: 1px solid var(--border);
+  }
+  .code-cap {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 4px 2px 3px 2px;
+  }
+  pre {
+    margin: 0 0 6px 0;
+    background: var(--pre-bg);
+    color: var(--pre-fg);
+    padding: 9px 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  pre:last-child { margin-bottom: 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  mark {
+    background: var(--mark-bg);
+    color: var(--mark-fg);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  .empty-state {
+    display: none;
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 13px;
+  }
+  .empty-state.show { display: block; }
+
+  /* Bottom Practical Sections */
+  .extra-sec {
+    margin-top: 24px;
+    scroll-margin-top: 160px;
+  }
+  .sec-title {
+    font-size: 1.12em;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .ql-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+  }
+  .ql-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ql-row:last-child { border-bottom: none; }
+  .ql-title { font-weight: 700; font-size: 0.92em; }
+  .ql-meth { font-size: 0.82em; color: var(--muted); }
+
+  .demo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+  }
+  .demo-step {
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-size: 0.95em;
+  }
+  .demo-note {
+    margin: 6px 0 0 0;
+    font-size: 0.88em;
+    color: var(--muted);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="sticky-head">
+  <div class="head-inner">
+    <div class="top-bar">
+      <div class="brand">DynamicHost • Hoca Soruları (38 Kart)</div>
+      <div class="ctrl-group">
+        <button class="icon-btn" type="button" onclick="toggleAll()">Tümünü Aç/Kapat</button>
+        <button class="icon-btn" type="button" onclick="changeFont(-1)" aria-label="Küçült">A-</button>
+        <button class="icon-btn" type="button" onclick="changeFont(1)" aria-label="Büyüt">A+</button>
+        <button class="icon-btn" type="button" id="themeBtn" onclick="toggleTheme()" aria-label="Gece Modu">🌙</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input id="searchInput" class="search-input" type="text" autocomplete="off"
+             placeholder="Ara: xid, 68, 10054, C.11, sahte mac, restart, iki sunucu, gateway, tcp, lock..."
+             oninput="runFilter()">
+      <button id="clearBtn" class="clear-btn" type="button" onclick="clearSearch()" aria-label="Temizle">✕</button>
+    </div>
+
+    <div class="cat-bar" id="catBar">
+      <button class="cat-btn active" type="button" data-cat="all" onclick="setCat('all', this)">Tümü</button>
+      <button class="cat-btn" type="button" data-cat="a" onclick="setCat('a', this)">A - Genel &amp; Kod</button>
+      <button class="cat-btn" type="button" data-cat="c" onclick="setCat('c', this)">C - DHCP &amp; Paket</button>
+      <button class="cat-btn" type="button" data-cat="dora" onclick="setCat('dora', this)">DORA / Renew / Release</button>
+      <button class="cat-btn" type="button" data-cat="udp" onclick="setCat('udp', this)">UDP &amp; Thread</button>
+      <button class="cat-btn" type="button" data-cat="gef" onclick="setCat('gef', this)">G / E / F - Çapraz &amp; Zor</button>
+    </div>
+
+    <div class="status-row">
+      <span id="resultCount" class="status-count">38 sonuç bulundu</span>
+      <div class="jump-links">
+        <a href="#sec-satir">Ctrl+G Satırlar</a>
+        <a href="#sec-demo">1 Dk Demo</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="qaList">
+
+    <details class="qa-card" data-cats="a udp" data-tags="A.1 A1 a1 a.1 bind ip port 68 67 127.0.0.1 127.0.0.2 nereden aliyor InitializeUdpSocket DynamicHost.cs Satır 12–14, 190–195 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.1</span>
+          <span class="q-text">Uygulama hangi IP ve porta bind ediyor, bunu nereden alıyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 12–14, 190–195</span>
+        </div>
+        <p class="ans-text">DynamicHost loopback&#x27;te önce 127.0.0.1:68 adresine, doluysa 127.0.0.3–99:68 arasından boş bir IP&#x27;ye bağlanır. Hedef sunucu 127.0.0.2:67 koddan gelir ama komut satırı argümanıyla değişebilir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 12–15</div><pre><code> 12 | static string serverIP = &quot;127.0.0.2&quot;;
+ 13 | static int serverPort = 67;
+ 14 | static int clientPort = 68;
+ 15 | static int receiveTimeoutMs = 5000;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 190–195</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;
+195 |     localEndPoint = ep;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a" data-tags="A.2 A2 a2 a.2 varsayilan default arguman conf dosyasi neden yok 127.0.0.2 67 68 5000 ms TryParseMac TryParseIPv4 DynamicHost.cs Satır 11–15, 852–875 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.2</span>
+          <span class="q-text">Argümansız başlatınca varsayılan değerler neler, nasıl değişir ve neden .conf yok?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 11–15, 852–875</span>
+        </div>
+        <p class="ans-text">Varsayılan sunucu 127.0.0.2:67, istemci portu UDP 68 ve zaman aşımı 5000 ms&#x27;dir; başlatırken MAC ve/veya IPv4 argümanıyla değişir. DynamicHost kendi IP&#x27;sini sunucudan aldığı için .conf dosyasına ihtiyaç duymaz.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 11–15</div><pre><code> 11 | // Varsayilan sunucu ve timeout ayarlari (DHCPServer.conf ile uyumlu)
+ 12 | static string serverIP = &quot;127.0.0.2&quot;;
+ 13 | static int serverPort = 67;
+ 14 | static int clientPort = 68;
+ 15 | static int receiveTimeoutMs = 5000;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 855–860</div><pre><code>855 | {
+856 |     IPAddress parsedIP;
+857 |     if (TryParseMac(args[i]))
+858 |     {
+859 |         if (macGiven)
+860 |         {</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp" data-tags="A.3 A3 a3 a.3 soket socket UdpClient nerede olusturuluyor dinleme receive ListenUdp satir DynamicHost.cs Satır 190–195, 497–500, 893–897 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.3</span>
+          <span class="q-text">UDP soketi hangi satırda oluşturuluyor, dinleme/veri alma hangi satırda başlıyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 190–195, 497–500, 893–897</span>
+        </div>
+        <p class="ans-text">UDP soketi InitializeUdpSocket içinde 191. satırda (gerçek ağda 213) new UdpClient(ep) ile açılır. Dinleme thread&#x27;i Main&#x27;de 895–897. satırda başlar, veri alma ListenUdp 499. satırda udpClient.Receive ile yapılır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 190–194</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 497–500</div><pre><code>497 | {
+498 |     IPEndPoint remoteEP = new IPEndPoint(IPAddress.Any, 0);
+499 |     byte[] received = udpClient.Receive(ref remoteEP);
+500 | </code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 893–897</div><pre><code>893 | // Arka plan UDP dinleme threadini baslat
+894 | isListening = true;
+895 | Thread listenerThread = new Thread(ListenUdp);
+896 | listenerThread.IsBackground = true;
+897 | listenerThread.Start();</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp" data-tags="A.4 A4 a4 a.4 port 68 mesgul dolu baska uygulama SocketException InitializeUdpSocket cakisma DynamicHost.cs Satır 173–204 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.4</span>
+          <span class="q-text">Kullanılan port (UDP 68) başka bir uygulama tarafından kullanılıyorsa ne olur?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 173–204</span>
+        </div>
+        <p class="ans-text">InitializeUdpSocket 127.0.0.1:68 doluysa SocketException yakalar ve sırayla 127.0.0.3–99:68 adreslerini dener. Hiç boş yer kalmazsa (veya gerçek ağda 0.0.0.0:68 doluysa) HATA mesajı yazıp güvenle çıkar.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 190–195</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;
+195 |     localEndPoint = ep;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 197–200</div><pre><code>197 | }
+198 | catch (SocketException)
+199 | {
+200 |     // Bu loopback IP&#x27;nin 68 portu mesgul, bir sonrakini dene</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp" data-tags="A.5 A5 a5 a.5 ayni anda iki 2 istemci coklu client port 68 cakisma 127.0.0.3 loopback DynamicHost.cs Satır 173–200 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.5</span>
+          <span class="q-text">Aynı anda iki DynamicHost istemcisi çalışabilir mi, Port 68 çakışması nasıl önleniyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 173–200</span>
+        </div>
+        <p class="ans-text">Evet; iki soket aynı IP:Port olamaz ama farklı loopback IP + aynı port 68 olabilir. İlk istemci 127.0.0.1:68 alınca ikincisi otomatik 127.0.0.3:68 seçer ve cevaplar karışmaz.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 173–178</div><pre><code>173 | int[] candidateLastOctets = new int[98];
+174 | candidateLastOctets[0] = 1;
+175 | int idx = 1;
+176 | for (int octet = 3; octet &lt;= 99; octet++)
+177 | {
+178 |     candidateLastOctets[idx++] = octet;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 190–195</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;
+195 |     localEndPoint = ep;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp gef" data-tags="A.6 A6 a6 a.6 bozuk beklenmedik mesaj sunucu kapali icmp 10054 SIO_UDP_CONNRESET timeout zaman asimi cokme DynamicHost.cs Satır 229–238, 374–381, 659–664 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.6</span>
+          <span class="q-text">Bozuk mesaj gelirse veya sunucu kapalıysa ne oluyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 229–238, 374–381, 659–664</span>
+        </div>
+        <p class="ans-text">ParseDhcpReply bozuk/eksik pakette null döner ve paket sessizce atılır. Sunucu kapalıysa SIO_UDP_CONNRESET (ICMP 10054) koruması soketi korur ve 5 sn sonra zaman aşımı yazıp konsola döner.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 233–238</div><pre><code>233 | const int SIO_UDP_CONNRESET = -1744830452;
+234 | client.Client.IOControl(
+235 |     (IOControlCode)SIO_UDP_CONNRESET,
+236 |     new byte[] { 0, 0, 0, 0 },
+237 |     null
+238 | );</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 659–664</div><pre><code>659 | DhcpReply offer = WaitForReply(xid, 2, 0);
+660 | if (offer == null)
+661 | {
+662 |     Log(&quot;Zaman asimi: Sunucudan DHCPOFFER alinamadi.&quot;);
+663 |     return;
+664 | }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a c gef" data-tags="A.7 / F.1 A7 / F1 a7 a.7 f1 f.1 paket hazirlama BuildDhcpPacket 300 bayt op htype hlen xid ciaddr chaddr cookie option 53 50 54 255 satir DynamicHost.cs Satır 288–359 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.7 / F.1</span>
+          <span class="q-text">DHCP paketi (300 bayt) ve alanları hangi satırlarda hazırlanıyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 288–359</span>
+        </div>
+        <p class="ans-text">BuildDhcpPacket 296. satırda 300 bayt dizi açar; 299–319&#x27;da op/htype/hlen/xid/ciaddr/chaddr, 325–328&#x27;de Magic Cookie yazılır. 334–359. satırlarda ise TLV olarak Option 53, 50, 54 ve 255 eklenir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 296–301</div><pre><code>296 | byte[] packet = new byte[300];
+297 | 
+298 | // --- SABIT DHCP / BOOTP BASLIGI (0..235 arasi) ---
+299 | packet[0] = 1; // op: 1 = BOOTREQUEST (Istemciden sunucuya giden istek)
+300 | packet[1] = 1; // htype: 1 = Ethernet (10Mb)
+301 | packet[2] = 6; // hlen: 6 = MAC adres uzunlugu (6 bayt)</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 325–328</div><pre><code>325 | packet[236] = 99;
+326 | packet[237] = 130;
+327 | packet[238] = 83;
+328 | packet[239] = 99;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 333–336</div><pre><code>333 | // Option 53: DHCP Message Type (1=DISCOVER, 3=REQUEST, 7=RELEASE)
+334 | packet[p++] = 53;
+335 | packet[p++] = 1;
+336 | packet[p++] = messageType;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp" data-tags="A.8 A8 a8 a.8 udp yerine tcp neden udp degisirdi TcpClient handshake baglantisiz DynamicHost.cs Satır 190–195, 646–649 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.8</span>
+          <span class="q-text">UDP yerine TCP kullansaydık ne değişirdi ve DHCP neden UDP kullanır?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 190–195, 646–649</span>
+        </div>
+        <p class="ans-text">TCP kullansaydık UdpClient yerine TcpClient/NetworkStream, Connect bağlantısı ve mesaj uzunluğu çerçeveleme gerekirdi. DHCP istemcisinin başta IP&#x27;si olmadığı için TCP el sıkışması (handshake) yapamaz, o yüzden bağlantısız UDP kullanılır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 190–195</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;
+195 |     localEndPoint = ep;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 646–650</div><pre><code>646 | byte[] discoverPacket = BuildDhcpPacket(1, xid, null, null, null);
+647 | try
+648 | {
+649 |     udpClient.Send(discoverPacket, discoverPacket.Length, serverEndPoint);
+650 |     Log(&quot;DHCPDISCOVER gonderildi -&gt; &quot; + serverEndPoint + &quot; (XID: &quot; + FormatXid(xid) + &quot;, MAC: &quot; + clientMacString + &quot;)&quot;);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp gef" data-tags="A.9 / E / F.2 A9 / E / F2 a9 a.9 f2 f.2 1000 bayt byte tcp udp fark tek receive garanti stream datagram DynamicHost.cs Satır 497–500 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.9 / E / F.2</span>
+          <span class="q-text">1000 baytlık veri TCP&#x27;de mi yoksa UDP&#x27;de mi tek Receive() çağrısında garanti alınır?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 497–500</span>
+        </div>
+        <p class="ans-text">UDP&#x27;de garanti tek udpClient.Receive() çağrısında alınır çünkü UDP datagram (paket) sınırlarını korur. TCP akış (stream) tabanlıdır; 1000 bayt parça parça gelebilir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 497–500</div><pre><code>497 | {
+498 |     IPEndPoint remoteEP = new IPEndPoint(IPAddress.Any, 0);
+499 |     byte[] received = udpClient.Receive(ref remoteEP);
+500 | </code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a gef" data-tags="A.10 / G.9 / F.10 A10 / G9 / F10 a10 a.10 g9 g.9 f10 f.10 192.168.1.10 baska bilgisayar fiziksel ag firewall IsLoopback DynamicHost.cs Satır 211–216 &amp; DHCPServer.cs Satır 659–664 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">A.10 / G.9 / F.10</span>
+          <span class="q-text">IP&#x27;yi 192.168.1.10 yapmak veya başka fiziksel bilgisayarda çalıştırmak için ne gerekir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 211–216 &amp; DHCPServer.cs Satır 659–664</span>
+        </div>
+        <p class="ans-text">DynamicHost loopback dışı IP&#x27;de zaten 0.0.0.0:68 açar ama Firewall/port 68 izni gerekir. DHCPServer tarafında ise o IP ağ kartında tanımlı olmalı ve koddaki IsLoopback kısıtı kaldırılmalıdır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 211–216</div><pre><code>211 | {
+212 |     IPEndPoint ep = new IPEndPoint(IPAddress.Any, clientPort);
+213 |     UdpClient client = new UdpClient(ep);
+214 |     ConfigureUdpClient(client);
+215 |     udpClient = client;
+216 |     localEndPoint = ep;</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 659–664</div><pre><code>659 | if (IPAddress.TryParse(args[0], out parsedIP) &amp;&amp;
+660 |     parsedIP.AddressFamily == AddressFamily.InterNetwork &amp;&amp;
+661 |     IPAddress.IsLoopback(parsedIP))
+662 | {
+663 |     serverIP = parsedIP.ToString();
+664 | }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a" data-tags="Kod Kod GenerateRandomMac ieee 802 0xFE 0x02 RNGCryptoServiceProvider net 9 obsolete uyari c# 5 mac DynamicHost.cs Satır 132–142 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">Kod</span>
+          <span class="q-text">GenerateRandomMac bitleri (&amp; 0xFE | 0x02) ne yapar ve RNGCryptoServiceProvider neden uyarı verir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 132–142</span>
+        </div>
+        <p class="ans-text">&amp; 0xFE ilk baytı unicast (tekil cihaz), | 0x02 ise yerel üretilmiş (IEEE 802) MAC yapar. RNGCryptoServiceProvider .NET 9&#x27;da eski uyarısı verir ama C# 5 / eski csc.exe uyumluluğu için onu kullandık.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 134–137</div><pre><code>134 | using (RNGCryptoServiceProvider rng = new RNGCryptoServiceProvider())
+135 | {
+136 |     rng.GetBytes(clientMacBytes);
+137 | }</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 139–141</div><pre><code>139 | // IEEE 802 standardi: Ilk baytin 0. biti 0 (Unicast), 1. biti 1 (Locally Administered) yapilir
+140 | clientMacBytes[0] = (byte)((clientMacBytes[0] &amp; 0xFE) | 0x02);
+141 | clientMacString = BitConverter.ToString(clientMacBytes).Replace(&quot;-&quot;, &quot;:&quot;);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a c" data-tags="Kod Kod ParseDhcpReply 4 kontrol 240 op 2 chaddr cookie option 51 big endian little endian kira suresi DynamicHost.cs Satır 374–398, 458–463 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">Kod</span>
+          <span class="q-text">ParseDhcpReply hangi 4 şeyi kontrol eder ve Option 51 neden Big-Endian okunur?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 374–398, 458–463</span>
+        </div>
+        <p class="ans-text">En az 240 bayt, op==2 (sunucu cevabı), bizim MAC (chaddr) ve Magic Cookie&#x27;yi kontrol eder. Ağ paketleri Big-Endian (büyük bayt önde), Windows Little-Endian olduğu için Option 51 kira süresi &lt;&lt; 24/16/8 ile okunur.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 374–375</div><pre><code>374 | if (data == null || data.Length &lt; 240)
+375 | {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 380–381</div><pre><code>380 | if (data[0] != 2)
+381 | {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 458–463</div><pre><code>458 | // Option 51 Big-Endian kira suresi (Network Byte Order, 32-bit saniye)
+459 | reply.LeaseTimeSeconds =
+460 |     ((uint)data[index] &lt;&lt; 24) |
+461 |     ((uint)data[index + 1] &lt;&lt; 16) |
+462 |     ((uint)data[index + 2] &lt;&lt; 8) |
+463 |     (uint)data[index + 3];</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="a udp" data-tags="Kod Kod 2 thread lock kilit queue kuyruk AutoResetEvent cpu busy waiting DrainPendingPackets finally kapanis DynamicHost.cs Satır 247–254, 508–522, 604–609, 961–971 A - Genel &amp; Kod">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-a">Kod</span>
+          <span class="q-text">Neden 2 thread var; lock, AutoResetEvent, DrainPendingPackets ve finally ne işe yarar?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-a">A - Genel &amp; Kod</span>
+          <span class="line-badge">DynamicHost.cs Satır 247–254, 508–522, 604–609, 961–971</span>
+        </div>
+        <p class="ans-text">Main konsolu, ListenUdp arka planda 68 portunu dinler; lock kuyruğu korur, AutoResetEvent CPU yakmadan cevap bekler. DrainPendingPackets eski paketleri siler, finally ise soket ve thread&#x27;i temizce kapatır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 519–522</div><pre><code>519 | 
+520 |     replyQueue.Enqueue(reply);
+521 |     replyAvailableEvent.Set();
+522 | }</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 604–608</div><pre><code>604 | }
+605 | 
+606 | if (!replyAvailableEvent.WaitOne(remainingMs))
+607 | {
+608 |     // Zaman asimi sinirinda kuyruga yeni dusen paket varsa son kez kontrol edilir</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 961–966</div><pre><code>961 | finally
+962 | {
+963 |     isListening = false;
+964 |     if (udpClient != null)
+965 |     {
+966 |         udpClient.Close();</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora gef" data-tags="C.1 / F.3 C1 / F3 c1 c.1 f3 f.3 ip yokken sunucu bulma broadcast 255.255.255.255 unicast loopback discover DynamicHost.cs Satır 167–171, 646–649 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.1 / F.3</span>
+          <span class="q-text">İstemcinin IP&#x27;si yokken DHCP sunucusunu nasıl bulur?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 167–171, 646–649</span>
+        </div>
+        <p class="ans-text">Gerçek ağda istemci 255.255.255.255 adresine broadcast (herkese yayın) DHCPDISCOVER atar. Bizim projemizde 127.0.0.0/8 loopback sanal ağı broadcast taşımadığı için paket doğrudan 127.0.0.2:67&#x27;ye unicast gider.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 167–171</div><pre><code>167 | IPAddress parsedServerIp = IPAddress.Parse(serverIP);
+168 | serverEndPoint = new IPEndPoint(parsedServerIp, serverPort);
+169 | 
+170 | if (IPAddress.IsLoopback(parsedServerIp))
+171 | {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 646–650</div><pre><code>646 | byte[] discoverPacket = BuildDhcpPacket(1, xid, null, null, null);
+647 | try
+648 | {
+649 |     udpClient.Send(discoverPacket, discoverPacket.Length, serverEndPoint);
+650 |     Log(&quot;DHCPDISCOVER gonderildi -&gt; &quot; + serverEndPoint + &quot; (XID: &quot; + FormatXid(xid) + &quot;, MAC: &quot; + clientMacString + &quot;)&quot;);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.2 C2 c2 c.2 dora discover offer request ack gorev sira onemli 4 adim DynamicHost.cs Satır 646–706 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.2</span>
+          <span class="q-text">DISCOVER, OFFER, REQUEST ve ACK görevleri nelerdir, sıralaması neden önemlidir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 646–706</span>
+        </div>
+        <p class="ans-text">DISCOVER sunucu arar, OFFER boş IP teklif eder, REQUEST hangi teklifin seçildiğini bildirir, ACK ise IP ve kira süresini kesinleştirir. Sıra önemlidir çünkü ağda birden fazla sunucu varsa REQUEST diğer sunuculara seçilmediklerini bildirir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 646–648</div><pre><code>646 | byte[] discoverPacket = BuildDhcpPacket(1, xid, null, null, null);
+647 | try
+648 | {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 672–675</div><pre><code>672 | byte[] requestPacket = BuildDhcpPacket(3, xid, null, offer.OfferedIP, offerServer);
+673 | try
+674 | {
+675 |     udpClient.Send(requestPacket, requestPacket.Length, serverEndPoint);</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 686–687</div><pre><code>686 | DhcpReply finalReply = WaitForReply(xid, 5, 6);
+687 | if (finalReply == null)</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c" data-tags="C.3 C3 c3 c.3 neden mac ip yerine avantaj chaddr donanim adresi leases DynamicHost.cs Satır 318–319 &amp; DHCPServer.cs Satır 22–23 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.3</span>
+          <span class="q-text">DHCP&#x27;de neden IP adresi yerine MAC adresi kullanıyoruz, avantajı nedir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 318–319 &amp; DHCPServer.cs Satır 22–23</span>
+        </div>
+        <p class="ans-text">Çünkü istemcinin başlangıçta hiç IP adresi yoktur ama her cihazın sabit 6 baytlık donanım adresi (MAC) vardır. Sunucu da kiraları MAC&#x27;e göre tuttuğu için aynı cihaz tekrar gelince onu tanıyıp aynı IP&#x27;yi verebilir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 318–319</div><pre><code>318 | // chaddr (28..43): 16 baytlik Client Hardware Address alaninin ilk 6 baytina MAC yazilir
+319 | Array.Copy(clientMacBytes, 0, packet, 28, 6);</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 22–25</div><pre><code> 22 | static Dictionary&lt;string, LeaseInfo&gt; leases =
+ 23 | new Dictionary&lt;string, LeaseInfo&gt;();
+ 24 | 
+ 25 | static readonly object leaseLock = new object();</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c udp" data-tags="C.4 C4 c4 c.4 ayni ip iki istemci cakisma leases lock leaseLock GetFreeIP DHCPServer.cs Satır 206–226 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.4</span>
+          <span class="q-text">DHCP sunucusu aynı IP&#x27;yi iki farklı istemciye vermemek için ne yapıyor?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 206–226</span>
+        </div>
+        <p class="ans-text">DHCPServer aktif kiraları lock (leaseLock) altında leases sözlüğünde tutar. GetFreeIP() havuzdaki her IP&#x27;yi bu sözlükle karşılaştırır ve kimsenin kullanmadığı ilk boş IP&#x27;yi seçer.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 206–211</div><pre><code>206 | lock (leaseLock)
+207 | {
+208 |     for (uint i = start; i &lt;= end; i++)
+209 |     {
+210 |         string candidate = NumberToIp(i);
+211 | </code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 214–219</div><pre><code>214 | foreach (var lease in leases.Values)
+215 | {
+216 |     if (lease.IP == candidate)
+217 |     {
+218 |         isUsed = true;
+219 |         break;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.5 C5 c5 c.5 ip havuza doner kosul release sure dolma 60 saniye rezervasyon RemoveExpiredLeases DHCPServer.cs Satır 74–90, 620–628 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.5</span>
+          <span class="q-text">Tahsis edilen bir IP hangi koşullarda tekrar havuza döner?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 74–90, 620–628</span>
+        </div>
+        <p class="ans-text">Üç durumda havuza döner: istemci dhcp release gönderirse hemen, kira süresi (3600 sn) dolarsa otomatik ve OFFER sonrası 60 sn içinde REQUEST gelmezse geçici rezervasyon silinince.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 74–79</div><pre><code> 74 | foreach (var lease in leases)
+ 75 | {
+ 76 |     if (DateTime.UtcNow &gt;= lease.Value.ExpiresAt)
+ 77 |     {
+ 78 |         expiredClients.Add(lease.Key);
+ 79 |     }</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 625–628</div><pre><code>625 | 
+626 | lock (leaseLock)
+627 | {
+628 |     removed = leases.Remove(macAddress);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.6 C6 c6 c.6 renew yenileme fark ciaddr option 50 54 RunDhcpRenew request ack DynamicHost.cs Satır 672, 728–733 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.6</span>
+          <span class="q-text">dhcp renew çalıştırıldığında hangi mesajlar gider, dhcp paketinden farkı nedir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 672, 728–733</span>
+        </div>
+        <p class="ans-text">Yalnızca DHCPREQUEST gider ve sunucu DHCPACK (veya DHCPNAK) döner; DISCOVER/OFFER yapılmaz. İlk dhcp&#x27;de Option 50/54 kullanılırken, renew&#x27;da yeni xid ile mevcut IP doğrudan ciaddr alanına yazılır ve Option 50/54 gönderilmez.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 671–673</div><pre><code>671 | // 3. ADIM: Teklif edilen IP icin DHCPREQUEST gonder (Option 50 = OfferedIP, Option 54 = ServerID)
+672 | byte[] requestPacket = BuildDhcpPacket(3, xid, null, offer.OfferedIP, offerServer);
+673 | try</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 728–733</div><pre><code>728 | byte[] xid = GenerateTransactionId();
+729 | 
+730 | // RFC 2131 RENEWING durumu: Mevcut IP ciaddr (12..15) alanina yazilir, Option 50 ve 54 gonderilmez.
+731 | // DHCPServer.cs Option 50 olmadiginda IP&#x27;yi ciaddr alanindan okuyarak kirayi uzatir.
+732 | byte[] renewPacket = BuildDhcpPacket(3, xid, currentIP, null, null);
+733 | try</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.7 C7 c7 c.7 release gondermeden kapanirsa aniden kapanma ne zaman havuza doner sure DHCPServer.cs Satır 74–90, 94–100 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.7</span>
+          <span class="q-text">İstemci kira süresi dolmadan release göndermeden kapanırsa IP ne zaman havuza döner?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 74–90, 94–100</span>
+        </div>
+        <p class="ans-text">Sunucu istemcinin kapandığını hemen bilemez; IP, kira süresi (3600 sn) tamamen dolana kadar o MAC için ayrılı kalır. Süre dolunca LeaseCleanupLoop (her 5 sn) kaydı siler ve IP havuza döner.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 96–100</div><pre><code> 96 | while (true)
+ 97 | {
+ 98 |     Thread.Sleep(5000);
+ 99 |     RemoveExpiredLeases();
+100 | }</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 74–79</div><pre><code> 74 | foreach (var lease in leases)
+ 75 | {
+ 76 |     if (DateTime.UtcNow &gt;= lease.Value.ExpiresAt)
+ 77 |     {
+ 78 |         expiredClients.Add(lease.Key);
+ 79 |     }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.8 C8 c8 c.8 release fark kira suresi dolma cevap beklemez ClearLease DynamicHost.cs Satır 789–804 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.8</span>
+          <span class="q-text">DHCPRELEASE ile kira süresinin kendiliğinden dolması arasındaki fark nedir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 789–804</span>
+        </div>
+        <p class="ans-text">DHCPRELEASE istemcinin isteğiyle IP&#x27;yi anında havuza döndürür ve RFC 2131 gereği sunucudan cevap beklemez. Kira dolmasında ise süre bitene kadar beklenir, sonra iki taraf kendi zamanlayıcısıyla kaydı siler.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 789–793</div><pre><code>789 | // RFC 2131 DHCPRELEASE: Option 53 = 7, ciaddr = mevcut IP, Option 54 = sunucu IP
+790 | byte[] releasePacket = BuildDhcpPacket(7, xid, currentIP, null, targetServerId);
+791 | try
+792 | {
+793 |     udpClient.Send(releasePacket, releasePacket.Length, serverEndPoint);</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 802–804</div><pre><code>802 | // RFC 2131 geregi DHCPRELEASE icin sunucudan yanit beklenmez; yerel IP hemen sifirlanir
+803 | ClearLease();
+804 | Log(&quot;Yerel IP bilgisi sifirlandi.&quot;);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.9 C9 c9 c.9 havuz pool dolu bos adres kalmazsa 100 150 51 ip offer yok DHCPServer.cs Satır 522–526 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.9</span>
+          <span class="q-text">IP havuzunda (127.0.0.100–150) boş adres kalmazsa sunucu DISCOVER&#x27;a nasıl cevap verir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 522–526</span>
+        </div>
+        <p class="ans-text">GetFreeIP() null döner, DHCPServer konsola &#x27;No free IP addresses available.&#x27; yazar ve hiç DHCPOFFER göndermez. DynamicHost da 5 saniye bekleyip zaman aşımına düşer.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 522–526</div><pre><code>522 | if (offeredIP == null)
+523 | {
+524 |     Console.WriteLine(&quot;No free IP addresses available.&quot;);
+525 |     return;
+526 | }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.10 C10 c10 c.10 offer gidip request gelmezse 60 saniye rezervasyon iptal LeaseCleanupLoop DHCPServer.cs Satır 532–536, 96–100 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.10</span>
+          <span class="q-text">Sunucu OFFER gönderip istemciden REQUEST gelmezse ne olur?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 532–536, 96–100</span>
+        </div>
+        <p class="ans-text">DHCPServer teklif edilen IP&#x27;yi sadece 60 saniyeliğine geçici rezerve eder (AddSeconds(60)). 60 saniye içinde REQUEST gelmezse LeaseCleanupLoop kaydı siler ve IP tekrar havuza döner.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 532–536</div><pre><code>532 | leases[macAddress] = new LeaseInfo
+533 | {
+534 |     IP = offeredIP,
+535 |     ExpiresAt = DateTime.UtcNow.AddSeconds(60)
+536 | };</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 96–100</div><pre><code> 96 | while (true)
+ 97 | {
+ 98 |     Thread.Sleep(5000);
+ 99 |     RemoveExpiredLeases();
+100 | }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.11 / E / F.5 C11 / E / F5 c11 c.11 f5 f.5 restart yeniden baslatma eski kira hatirliyor mu ram disk ip cakismasi DHCPServer.cs Satır 22–24 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.11 / E / F.5</span>
+          <span class="q-text">DHCPServer yeniden başlatılırsa eski kiraları hatırlıyor mu, hatırlamıyorsa ne sorun çıkar?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DHCPServer.cs Satır 22–24</span>
+        </div>
+        <p class="ans-text">Hayır, kiralar sadece RAM&#x27;deki Dictionary içinde tutulduğu için sunucu yeniden başlayınca (restart) unutulur. Eski istemci hâlâ 127.0.0.100 kullanırken sunucu o IP&#x27;yi yeni istemciye verip IP çakışması yaratabilir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 22–25</div><pre><code> 22 | static Dictionary&lt;string, LeaseInfo&gt; leases =
+ 23 | new Dictionary&lt;string, LeaseInfo&gt;();
+ 24 | 
+ 25 | static readonly object leaseLock = new object();</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="C.12 C12 c12 c.12 iki dhcp sunucu server hangisini secer ilk offer option 54 server identifier DynamicHost.cs Satır 659–673 &amp; DHCPServer.cs Satır 566–571 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.12</span>
+          <span class="q-text">Aynı ağda iki DHCP sunucusu varsa ne olur, istemci hangisini seçer?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 659–673 &amp; DHCPServer.cs Satır 566–571</span>
+        </div>
+        <p class="ans-text">İki sunucu da DHCPOFFER gönderebilir; istemci genelde ilk gelen geçerli OFFER&#x27;ı seçer. Seçtiği sunucunun IP&#x27;sini Option 54 (Server Identifier) içine yazarak REQUEST yollar; diğer sunucu bunu görüp kendi teklifini bırakır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 671–673</div><pre><code>671 | // 3. ADIM: Teklif edilen IP icin DHCPREQUEST gonder (Option 50 = OfferedIP, Option 54 = ServerID)
+672 | byte[] requestPacket = BuildDhcpPacket(3, xid, null, offer.OfferedIP, offerServer);
+673 | try</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 566–571</div><pre><code>566 |         }
+567 | 
+568 |         if (requestedServer != null &amp;&amp;
+569 | requestedServer != serverIP)
+570 |         {
+571 |             Console.WriteLine(&quot;Request belongs to another DHCP server.&quot;);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.13 / G.8 / F.4 C13 / G8 / F4 c13 c.13 g8 g.8 f4 f.4 127.0.0.2 fiziksel lan baska bilgisayar hizmet loopback disari cikmaz DynamicHost.cs Satır 167–171 &amp; DHCPServer.cs Satır 16–20 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.13 / G.8 / F.4</span>
+          <span class="q-text">127.0.0.2 adresindeki DHCP sunucusu aynı fiziksel LAN&#x27;daki başka bilgisayara hizmet verebilir mi?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 167–171 &amp; DHCPServer.cs Satır 16–20</span>
+        </div>
+        <p class="ans-text">Hayır, kesinlikle veremez. Çünkü 127.0.0.0/8 loopback aralığı sadece bilgisayarın kendi içine döner, fiziksel ağ kartından dışarıya paket çıkamaz.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 167–171</div><pre><code>167 | IPAddress parsedServerIp = IPAddress.Parse(serverIP);
+168 | serverEndPoint = new IPEndPoint(parsedServerIp, serverPort);
+169 | 
+170 | if (IPAddress.IsLoopback(parsedServerIp))
+171 | {</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 16–20</div><pre><code> 16 | static string serverIP = &quot;127.0.0.2&quot;;
+ 17 | static string poolStart = &quot;127.0.0.100&quot;;
+ 18 | static string poolEnd = &quot;127.0.0.150&quot;;
+ 19 | static int leaseSeconds = 3600;
+ 20 | static int udpPort = 67;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.14 C14 c14 c.14 broadcast baska alt ag subnet router dhcp relay agent giaddr DynamicHost.cs Satır 167–171, 316–317 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.14</span>
+          <span class="q-text">Broadcast mesajları başka alt ağa geçemediğinde nasıl çözülür, DHCP Relay Agent nedir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 167–171, 316–317</span>
+        </div>
+        <p class="ans-text">Router&#x27;lar broadcast paketlerini başka alt ağa geçirmez. Çözüm olarak router üzerinde DHCP Relay Agent çalıştırılır; istemcinin broadcast isteğini alıp unicast paketle diğer alt ağdaki DHCP sunucusuna iletir.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 315–319</div><pre><code>315 | 
+316 | // yiaddr (16..19), siaddr (20..23), giaddr (24..27): Istemci isteklerinde 0.0.0.0 kalir
+317 | 
+318 | // chaddr (28..43): 16 baytlik Client Hardware Address alaninin ilk 6 baytina MAC yazilir
+319 | Array.Copy(clientMacBytes, 0, packet, 28, 6);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.15 / G.10 C15 / G10 c15 c.15 g10 g.10 subnet mask alt ag maskesi default gateway router option 1 option 3 onemli DynamicHost.cs Satır 465–478 &amp; DHCPServer.cs Satır 289–303 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.15 / G.10</span>
+          <span class="q-text">DHCP&#x27;nin IP yanında Subnet Mask (Option 1) ve Default Gateway (Option 3) vermesi neden önemlidir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 465–478 &amp; DHCPServer.cs Satır 289–303</span>
+        </div>
+        <p class="ans-text">Subnet Mask hangi cihazların aynı yerel ağda olduğunu belirler. Default Gateway (Router) olmadan cihaz sadece kendi yerel ağına ulaşabilir, internet veya başka alt ağlara çıkamaz.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 465–470</div><pre><code>465 | else if (option == 1 &amp;&amp; length == 4)
+466 | {
+467 |     // Option 1: Subnet Mask
+468 |     reply.SubnetMask = new IPAddress(
+469 |         new byte[] { data[index], data[index + 1], data[index + 2], data[index + 3] }
+470 |     ).ToString();</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 472–477</div><pre><code>472 | else if (option == 3 &amp;&amp; length == 4)
+473 | {
+474 |     // Option 3: Router (Varsayilan Ag Gecidi)
+475 |     reply.RouterIP = new IPAddress(
+476 |         new byte[] { data[index], data[index + 1], data[index + 2], data[index + 3] }
+477 |     ).ToString();</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c gef" data-tags="C.16 C16 c16 c.16 statik ip cakisma conflict ping icmp arp dhcpdecline onleme DynamicHost.cs Satır 688–696 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">C.16</span>
+          <span class="q-text">Teklif edilen IP başka cihazda statik kullanılıyorsa ne olur, nasıl önlenir?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 688–696</span>
+        </div>
+        <p class="ans-text">İki cihaz aynı IP&#x27;yi kullanırsa ağda IP çakışması olur. Gerçek sistemlerde sunucu OFFER öncesi ICMP Ping atar, istemci de ACK sonrası ARP kontrolü yapıp IP doluysa DHCPDECLINE gönderir (projemizde kapsam dışıdır).</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 693–698</div><pre><code>693 | if (finalReply.MessageType == 5)
+694 | {
+695 |     currentIP = finalReply.OfferedIP;
+696 |     leaseDurationSeconds = finalReply.LeaseTimeSeconds;
+697 |     leaseExpiresAt = DateTime.UtcNow.AddSeconds(leaseDurationSeconds);
+698 |     subnetMask = finalReply.SubnetMask;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="c dora" data-tags="Protokol Protokol xid magic cookie 99 130 83 99 nak dhcpnak CheckLeaseExpiration ClearLease kira dolarsa DynamicHost.cs Satır 325–328, 628–635, 707–711 C - DHCP &amp; Paket">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-c">Protokol</span>
+          <span class="q-text">xid ve Magic Cookie ne işe yarar; DHCPNAK gelirse veya kira dolarsa ne olur?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-c">C - DHCP &amp; Paket</span>
+          <span class="line-badge">DynamicHost.cs Satır 325–328, 628–635, 707–711</span>
+        </div>
+        <p class="ans-text">xid cevabı doğru işlemle eşleştirir, Magic Cookie (99, 130, 83, 99) DHCP seçeneklerinin başladığını gösterir. DHCPNAK gelirse veya CheckLeaseExpiration sürenin dolduğunu görürse ClearLease() yerel IP&#x27;yi 0.0.0.0 yapar.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 630–635</div><pre><code>630 |     if (currentIP != null &amp;&amp; DateTime.UtcNow &gt;= leaseExpiresAt)
+631 |     {
+632 |         Log(&quot;IP kirasinin suresi doldu: &quot; + currentIP);
+633 |         ClearLease();
+634 |     }
+635 | }</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 707–711</div><pre><code>707 | else if (finalReply.MessageType == 6)
+708 | {
+709 |     ClearLease();
+710 |     Log(&quot;DHCPNAK alindi &lt;- Sunucu IP talebini reddetti.&quot;);
+711 | }</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef c" data-tags="E E e ayni istemci iki 2 kez discover mac mevcut ip reused DHCPServer DHCPServer.cs Satır 508–514 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">E</span>
+          <span class="q-text">Aynı DHCP istemcisi iki kez DISCOVER atarsa sunucu ne yapar?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DHCPServer.cs Satır 508–514</span>
+        </div>
+        <p class="ans-text">DHCPServer leases.TryGetValue(macAddress) ile o MAC&#x27;in zaten kayıtlı olduğunu görür. Havuzdan yeni IP harcamaz, mevcut aynı IP&#x27;yi tekrar teklif eder (Existing IP reused).</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DHCPServer.cs • Satır 508–513</div><pre><code>508 | if (leases.TryGetValue(macAddress, out existingLease))
+509 | {
+510 |     offeredIP = existingLease.IP;
+511 | 
+512 |     Console.WriteLine(
+513 |         &quot;Existing IP reused: &quot; + offeredIP</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef c" data-tags="E E e sahte spoofed mac adresi guvenlik kimlik dogrulama dhcp starvation saldiri baska ip DynamicHost.cs Satır 61–65, 318–319 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">E</span>
+          <span class="q-text">Bir istemci sahte (spoofed) MAC adresi kullanarak DHCP&#x27;den başka IP alabilir mi?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 61–65, 318–319</span>
+        </div>
+        <p class="ans-text">Evet alabilir, çünkü klasik DHCP protokolü kimlik doğrulama yapmaz ve istemciyi sadece gönderdiği MAC&#x27;e göre tanır. Bir saldırgan sürekli sahte MAC ile tüm havuzu tüketebilir (DHCP starvation saldırısı).</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 855–860</div><pre><code>855 | {
+856 |     IPAddress parsedIP;
+857 |     if (TryParseMac(args[i]))
+858 |     {
+859 |         if (macGiven)
+860 |         {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 318–319</div><pre><code>318 | // chaddr (28..43): 16 baytlik Client Hardware Address alaninin ilk 6 baytina MAC yazilir
+319 | Array.Copy(clientMacBytes, 0, packet, 28, 6);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef udp" data-tags="G.1 / G.15 G1 / G15 g1 g.1 g15 g.15 5 servis tcp udp telnet http dhcp dns log neden DynamicHost.cs Satır 190–195 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">G.1 / G.15</span>
+          <span class="q-text">Projedeki 5 servisten hangileri TCP, hangileri UDP kullanır ve neden?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 190–195</span>
+        </div>
+        <p class="ans-text">TELNET ve HTTP veri bütünlüğü ve sıralı akış gerektiği için TCP kullanır. DHCP (IP yokken çalışır), DNS (hızlı tek sorgu/cevap) ve Log (düşük yüklü tek yönlü kayıt) ise UDP kullanır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 190–195</div><pre><code>190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;
+195 |     localEndPoint = ep;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef" data-tags="G.3 G3 g3 g.3 dhcp dns iliski alan adi domain ip ceviri www.ex DynamicHost.cs Satır 695–705 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">G.3</span>
+          <span class="q-text">DHCP&#x27;nin verdiği IP ile DNS&#x27;in alan adına karşılık verdiği IP arasında nasıl bir ilişki vardır?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 695–705</span>
+        </div>
+        <p class="ans-text">DHCP bir cihaza ağda kullanacağı IP adresini atar, DNS ise insanlar kolay hatırlasın diye alan adını (ör. www.ex) o sunucunun IP adresine (127.0.0.4) çevirir. Sunucular genelde sabit IP alır ki DNS kayıtları sürekli değişmesin.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 695–700</div><pre><code>695 | currentIP = finalReply.OfferedIP;
+696 | leaseDurationSeconds = finalReply.LeaseTimeSeconds;
+697 | leaseExpiresAt = DateTime.UtcNow.AddSeconds(leaseDurationSeconds);
+698 | subnetMask = finalReply.SubnetMask;
+699 | routerIP = finalReply.RouterIP;
+700 | activeServerIP = string.IsNullOrEmpty(finalReply.ServerIdentifier) ? offerServer : finalReply.ServerIdentifier;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef" data-tags="G.4 G4 g4 g.4 sira sirayla calisma dhcp dns http web sitesi erisim DynamicHost.cs Satır 646–696 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">G.4</span>
+          <span class="q-text">IP alma + alan adı çözme + web sitesine erişme için servisler hangi sırayla çalışmalıdır?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 646–696</span>
+        </div>
+        <p class="ans-text">Sıra DHCP -&gt; DNS -&gt; HTTP şeklindedir. Önce istemci DHCP&#x27;den IP alır, sonra DNS&#x27;e alan adının IP&#x27;sini sorar, son olarak o IP&#x27;deki HTTP sunucusuna bağlanıp web sayfasını çeker.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 646–648</div><pre><code>646 | byte[] discoverPacket = BuildDhcpPacket(1, xid, null, null, null);
+647 | try
+648 | {</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 695–697</div><pre><code>695 | currentIP = finalReply.OfferedIP;
+696 | leaseDurationSeconds = finalReply.LeaseTimeSeconds;
+697 | leaseExpiresAt = DateTime.UtcNow.AddSeconds(leaseDurationSeconds);</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef udp" data-tags="G.5 / G.6 / G.7 / G.11 G5 / G6 / G7 / G11 g5 g.5 g6 g.6 g7 g.7 g11 g.11 ayni bilgisayar ayirt etme 127.0.0.1 127.0.0.5 ayni ip port iki sunucu DynamicHost.cs Satır 12–14, 173–195 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">G.5 / G.6 / G.7 / G.11</span>
+          <span class="q-text">Aynı bilgisayarda servisleri nasıl ayırt ediyoruz, neden 127.0.0.1–.5 ayrı IP&#x27;ler kullandık?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 12–14, 173–195</span>
+        </div>
+        <p class="ans-text">Her uygulama kendi IP:Port çiftiyle (ve protokolüyle) ayrılır; aynı IP + aynı port + aynı protokole iki sunucu bağlanamaz. Her sunucuyu ayrı bir sanal makine gibi göstermek için 127.0.0.1 (TELNET) ile 127.0.0.5 (Log) arası ayrı loopback IP&#x27;ler verdik.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 12–14</div><pre><code> 12 | static string serverIP = &quot;127.0.0.2&quot;;
+ 13 | static int serverPort = 67;
+ 14 | static int clientPort = 68;</code></pre>
+<div class="code-cap">DynamicHost.cs • Satır 189–194</div><pre><code>189 | try
+190 | {
+191 |     IPEndPoint ep = new IPEndPoint(IPAddress.Parse(candidateIp), clientPort);
+192 |     UdpClient client = new UdpClient(ep);
+193 |     ConfigureUdpClient(client);
+194 |     udpClient = client;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef a" data-tags="G.13 G13 g13 g.13 port degistirme sunucu istemci serverPort 67 udp_port DynamicHost.cs Satır 12–14 &amp; DHCPServer.cs Satır 20 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">G.13</span>
+          <span class="q-text">Sunucunun portunu değiştirirsek sadece sunucuyu değiştirmek yeter mi, istemcide ne değişmeli?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 12–14 &amp; DHCPServer.cs Satır 20</span>
+        </div>
+        <p class="ans-text">Hayır, yetmez; istemci eski porta paket atmaya devam eder ve cevap alamaz. İstemcideki hedef port (DynamicHost.cs satır 13 serverPort = 67) da yeni sunucu portuyla aynı yapılmalıdır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 12–15</div><pre><code> 12 | static string serverIP = &quot;127.0.0.2&quot;;
+ 13 | static int serverPort = 67;
+ 14 | static int clientPort = 68;
+ 15 | static int receiveTimeoutMs = 5000;</code></pre>
+<div class="code-cap">DHCPServer.cs • Satır 16–20</div><pre><code> 16 | static string serverIP = &quot;127.0.0.2&quot;;
+ 17 | static string poolStart = &quot;127.0.0.100&quot;;
+ 18 | static string poolEnd = &quot;127.0.0.150&quot;;
+ 19 | static int leaseSeconds = 3600;
+ 20 | static int udpPort = 67;</code></pre></div>
+        </details>
+      </div>
+    </details>
+    <details class="qa-card" data-cats="gef a dora" data-tags="Kapsam Kapsam kapsam disi yapilan yapilmayan eksik t1 t2 arp decline disk ram nic DynamicHost.cs Satır 899–904 G / E / F - Çapraz &amp; Zor">
+      <summary>
+        <div class="q-left">
+          <span class="pdf-badge badge-gef">Kapsam</span>
+          <span class="q-text">DynamicHost&#x27;ta neler yapıldı, hangi gelişmiş DHCP özellikleri kapsam dışı kaldı?</span>
+        </div>
+        <span class="chevron">+</span>
+      </summary>
+      <div class="qa-body">
+        <div class="meta-row">
+          <span class="cat-badge badge-gef">G / E / F - Çapraz &amp; Zor</span>
+          <span class="line-badge">DynamicHost.cs Satır 899–904</span>
+        </div>
+        <p class="ans-text">Tam RFC 2131 DORA, renew, release, show ip, MAC/IP argüman, çoklu Port 68 ve ICMP 10054 koruması yapıldı. Otomatik T1/T2 yenileme zamanlayıcısı, ARP/DHCPDECLINE çakışma kontrolü, diske kayıt ve gerçek OS ağ kartına IP atama kapsam dışıdır.</p>
+        <details class="code-toggle">
+          <summary>İlgili Kodu Göster</summary>
+          <div class="code-box"><div class="code-cap">DynamicHost.cs • Satır 899–904</div><pre><code>899 | Log(&quot;DynamicHost (DHCP Client) baslatildi.&quot;);
+900 | Log(&quot;MAC Adresi       : &quot; + clientMacString);
+901 | Log(&quot;Yerel UDP Soketi : &quot; + localEndPoint);
+902 | Log(&quot;Hedef DHCP Sunucu: &quot; + serverEndPoint);
+903 | Console.WriteLine(&quot;Komutlar: show ip | echo &lt;mesaj&gt; | dhcp | dhcp renew | dhcp release | exit | quit&quot;);
+904 | </code></pre></div>
+        </details>
+      </div>
+    </details>
+  </div>
+
+  <div id="emptyState" class="empty-state">
+    Eşleşen soru bulunamadı. Farklı bir kelime veya kod dene (ör. <code>C.11</code>, <code>xid</code>, <code>68</code>, <code>10054</code>, <code>sahte mac</code>).
+  </div>
+
+  <section id="sec-satir" class="extra-sec">
+    <h2 class="sec-title">Hızlı Satır Bulucu (VS Code: Ctrl + G) — DynamicHost.cs (978 satır)</h2>
+    <div class="ql-card">
+
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Varsayılan ayarlar (127.0.0.2, 67, 68, 5000 ms)</div><div class="ql-meth"><code>Alanlar</code></div></div>
+        <span class="line-badge">Satır 11–15</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">MAC doğrulama (TryParseMac)</div><div class="ql-meth"><code>TryParseMac</code></div></div>
+        <span class="line-badge">Satır 61–95</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">IPv4 doğrulama (TryParseIPv4)</div><div class="ql-meth"><code>TryParseIPv4</code></div></div>
+        <span class="line-badge">Satır 98–129</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Rastgele MAC + IEEE 802 bitleri</div><div class="ql-meth"><code>GenerateRandomMac</code></div></div>
+        <span class="line-badge">Satır 132–142</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Transaction ID (xid) üretimi</div><div class="ql-meth"><code>GenerateTransactionId</code></div></div>
+        <span class="line-badge">Satır 145–153</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Port 68 çakışma çözümü (çoklu istemci)</div><div class="ql-meth"><code>InitializeUdpSocket</code></div></div>
+        <span class="line-badge">Satır 165–225</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">ICMP 10054 koruması (SIO_UDP_CONNRESET)</div><div class="ql-meth"><code>ConfigureUdpClient</code></div></div>
+        <span class="line-badge">Satır 229–244</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Kuyruk temizleme (DrainPendingPackets)</div><div class="ql-meth"><code>DrainPendingPackets</code></div></div>
+        <span class="line-badge">Satır 247–254</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">xid eşleştirme (XidMatches)</div><div class="ql-meth"><code>XidMatches</code></div></div>
+        <span class="line-badge">Satır 269–285</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">DHCP paketi oluşturma (300 bayt, RFC 2131)</div><div class="ql-meth"><code>BuildDhcpPacket</code></div></div>
+        <span class="line-badge">Satır 288–368</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Sunucu cevabı doğrulama + Big-Endian Opt 51</div><div class="ql-meth"><code>ParseDhcpReply</code></div></div>
+        <span class="line-badge">Satır 371–489</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Arka plan UDP 68 dinleyici (lock + Set)</div><div class="ql-meth"><code>ListenUdp</code></div></div>
+        <span class="line-badge">Satır 492–555</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">AutoResetEvent + 5 sn timeout bekleme</div><div class="ql-meth"><code>WaitForReply</code></div></div>
+        <span class="line-badge">Satır 588–614</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Kirayı sıfırlama &amp; süre kontrolü</div><div class="ql-meth"><code>ClearLease / CheckLeaseExpiration</code></div></div>
+        <span class="line-badge">Satır 617–635</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">dhcp (DORA 4 adım)</div><div class="ql-meth"><code>RunDhcpDora</code></div></div>
+        <span class="line-badge">Satır 638–712</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">dhcp renew (ciaddr ile yenileme)</div><div class="ql-meth"><code>RunDhcpRenew</code></div></div>
+        <span class="line-badge">Satır 715–773</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">dhcp release (cevap beklemeden iade)</div><div class="ql-meth"><code>RunDhcpRelease</code></div></div>
+        <span class="line-badge">Satır 776–805</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">show ip komutu</div><div class="ql-meth"><code>ShowIp</code></div></div>
+        <span class="line-badge">Satır 808–835</span>
+      </div>
+      <div class="ql-row">
+        <div class="ql-info"><div class="ql-title">Argümanlar, thread, konsol, finally</div><div class="ql-meth"><code>Main</code></div></div>
+        <span class="line-badge">Satır 847–977</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-demo" class="extra-sec">
+    <h2 class="sec-title">1 Dakikalık Canlı Demo Komutları</h2>
+
+    <div class="demo-card">
+      <div class="demo-step">1) Pencere 1 — DHCPServer Başlat</div>
+      <pre>cd ComputerNetworking-main\ComputerNetworking-main\DHCPServer
+.\DHCPServer.exe</pre>
+      <p class="demo-note">Dinler: <code>127.0.0.2 (UDP 67)</code> • Havuz: <code>127.0.0.100 - 127.0.0.150</code></p>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-step">2) Pencere 2 — 1. DynamicHost (MAC argümanlı)</div>
+      <pre>cd ComputerNetworking-main\ComputerNetworking-main\DynamicHost
+.\DynamicHost.exe 06:BF:B5:97:1F:CC</pre>
+      <pre>show ip
+dhcp
+show ip
+dhcp renew</pre>
+      <p class="demo-note">Önce <code>0.0.0.0</code> &rarr; DORA ile <code>127.0.0.100</code> (127.0.0.1:68) &rarr; kalan kira &rarr; <code>ciaddr</code> ile renew ACK.</p>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-step">3) Pencere 3 — 2. DynamicHost (Rastgele MAC, Pencere 2 açıkken)</div>
+      <pre>cd ComputerNetworking-main\ComputerNetworking-main\DynamicHost
+.\DynamicHost.exe</pre>
+      <pre>dhcp</pre>
+      <p class="demo-note">Otomatik <code>127.0.0.3:68</code> + rastgele MAC alır ve <code>127.0.0.101</code> kiralar.</p>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-step">4) Kira Listesi ve İade (show leases &amp; dhcp release)</div>
+      <pre># Pencere 1 (DHCPServer):
+show leases
+
+# Pencere 2 (1. DynamicHost):
+dhcp release
+show ip
+
+# Pencere 1 (DHCPServer):
+show leases</pre>
+      <p class="demo-note">Release sonrası 1. istemci <code>0.0.0.0</code> olur ve sunucudaki <code>show leases</code> listesinden silinir. Bitince <code>exit</code> yaz.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  var activeCat = 'all';
+  var allExpanded = false;
+  var fontSize = 16;
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#qaList > details.qa-card'));
+  cards.forEach(function (card) {
+    var bEl = card.querySelector('.pdf-badge');
+    var qEl = card.querySelector('.q-text');
+    var aEl = card.querySelector('.ans-text');
+    card._origB = bEl.textContent;
+    card._origQ = qEl.textContent;
+    card._origA = aEl.textContent;
+    card._cats = (card.getAttribute('data-cats') || '').split(/\s+/);
+    card._haystack = normalizeTr(
+      card._origB + ' ' + card._origQ + ' ' + card._origA + ' ' + (card.getAttribute('data-tags') || '')
+    );
+  });
+
+  // Turkish diacritic-insensitive normalization (s=ş, i=ı/İ/I, g=ğ, c=ç, o=ö, u=ü)
+  function normalizeTr(str) {
+    return String(str || '')
+      .replace(/[İIı]/g, 'i')
+      .replace(/[Şş]/g, 's')
+      .replace(/[Ğğ]/g, 'g')
+      .replace(/[Çç]/g, 'c')
+      .replace(/[Öö]/g, 'o')
+      .replace(/[Üü]/g, 'u')
+      .toLowerCase();
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightText(origText, tokens) {
+    if (!tokens.length) return escapeHtml(origText);
+    var norm = normalizeTr(origText);
+    var len = origText.length;
+    var marks = new Array(len);
+    for (var t = 0; t < tokens.length; t++) {
+      var tok = tokens[t];
+      if (!tok) continue;
+      var pos = 0;
+      while ((pos = norm.indexOf(tok, pos)) !== -1) {
+        for (var k = pos; k < pos + tok.length && k < len; k++) {
+          marks[k] = true;
+        }
+        pos += tok.length;
+      }
+    }
+    var out = '';
+    var inMark = false;
+    for (var i = 0; i < len; i++) {
+      if (marks[i] && !inMark) { out += '<mark>'; inMark = true; }
+      else if (!marks[i] && inMark) { out += '</mark>'; inMark = false; }
+      out += escapeHtml(origText.charAt(i));
+    }
+    if (inMark) out += '</mark>';
+    return out;
+  }
+
+  function runFilter() {
+    var input = document.getElementById('searchInput');
+    var raw = input.value;
+    var clearBtn = document.getElementById('clearBtn');
+    if (raw.length > 0) clearBtn.classList.add('show');
+    else clearBtn.classList.remove('show');
+
+    var normQuery = normalizeTr(raw).trim();
+    var tokens = normQuery ? normQuery.split(/\s+/) : [];
+    var visibleCount = 0;
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var catOk = (activeCat === 'all' || card._cats.indexOf(activeCat) !== -1);
+      var textOk = true;
+      for (var t = 0; t < tokens.length; t++) {
+        if (card._haystack.indexOf(tokens[t]) === -1) {
+          textOk = false;
+          break;
+        }
+      }
+
+      var bEl = card.querySelector('.pdf-badge');
+      var qEl = card.querySelector('.q-text');
+      var aEl = card.querySelector('.ans-text');
+
+      if (catOk && textOk) {
+        card.classList.remove('hidden');
+        visibleCount++;
+        bEl.innerHTML = highlightText(card._origB, tokens);
+        qEl.innerHTML = highlightText(card._origQ, tokens);
+        aEl.innerHTML = highlightText(card._origA, tokens);
+        if (tokens.length > 0) {
+          card.open = true;
+        }
+      } else {
+        card.classList.add('hidden');
+        bEl.textContent = card._origB;
+        qEl.textContent = card._origQ;
+        aEl.textContent = card._origA;
+      }
+    }
+
+    document.getElementById('resultCount').textContent = visibleCount + ' sonuç bulundu';
+    var emptyEl = document.getElementById('emptyState');
+    if (visibleCount === 0) emptyEl.classList.add('show');
+    else emptyEl.classList.remove('show');
+  }
+
+  function setCat(cat, btn) {
+    activeCat = cat;
+    var btns = document.querySelectorAll('#catBar .cat-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    btn.classList.add('active');
+    runFilter();
+  }
+
+  function clearSearch() {
+    var input = document.getElementById('searchInput');
+    input.value = '';
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].open = allExpanded;
+    }
+    runFilter();
+    input.focus();
+  }
+
+  function toggleAll() {
+    allExpanded = !allExpanded;
+    for (var i = 0; i < cards.length; i++) {
+      if (!cards[i].classList.contains('hidden')) {
+        cards[i].open = allExpanded;
+      }
+    }
+  }
+
+  function safeGet(k, d) {
+    try { var v = localStorage.getItem(k); return v !== null ? v : d; } catch (e) { return d; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function changeFont(delta) {
+    fontSize = Math.max(13, Math.min(22, fontSize + delta));
+    document.documentElement.style.setProperty('--fs', fontSize + 'px');
+    safeSet('dh_qa_fs', String(fontSize));
+  }
+
+  function toggleTheme() {
+    var dark = document.body.classList.toggle('dark');
+    document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+    safeSet('dh_qa_dark', dark ? '1' : '0');
+  }
+
+  (function init() {
+    var savedFs = parseFloat(safeGet('dh_qa_fs', '16'));
+    if (!isNaN(savedFs)) {
+      fontSize = savedFs;
+      document.documentElement.style.setProperty('--fs', fontSize + 'px');
+    }
+    if (safeGet('dh_qa_dark', '0') === '1') {
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent = '☀️';
+    }
+  })();
+</script>
+</body>
+</html>
